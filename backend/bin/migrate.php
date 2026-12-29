@@ -66,7 +66,7 @@ function migrate(Database $db, string $migrationPath): void
             throw new RuntimeException("Invalid migration: {$name}");
         }
 
-        echo "Migrating: {$name}\n";
+        echo "\nMigrating: {$name}\n";
 
         $db->pdo()->exec(trim($matches[1]));
 
@@ -75,7 +75,7 @@ function migrate(Database $db, string $migrationPath): void
             [$name, $batch]
         );
 
-        echo "Migrated: {$name}\n\n";
+        echo "Migrated: {$name}\n";
 
         $count++;
     }
