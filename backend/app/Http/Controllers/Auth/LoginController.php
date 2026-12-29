@@ -54,4 +54,50 @@ class LoginController
 
     }
 
+    public function me(): ?array
+    {
+        $result = $this->loginService->me();
+
+        if ($result === null) {
+            Response::error(
+                message: 'Unauthenticated.',
+                statusCode: 401
+            );
+        }
+
+        Response::success(
+            data: $result,
+            message: 'Authenticated user retrieved successfully.'
+        );
+    }
+
+    public function logout(): never
+    {
+        if (session_status() === PHP_SESSION_ACTIVE)
+        {
+            $_SESSION = [];
+
+            if (ini_get('session.use_cookies'))
+            {
+                $params = session_get_cookie_params();
+
+                setcookie(session_name(), '', [
+                    'expires' => time() - 3600,
+                    'path' => $params['path'],
+                    'domain' => $params['domain'],
+                    'secure' => $params['secure'],
+                    'httponly' => $params['httponly'],
+                    'samesite' => $params['samesite'] ?? 'Lax',
+                ]);
+            }
+
+            session_destroy();
+        }
+
+        Response::success(
+            data: null,
+            message: 'Logout successful.'
+        );
+    }
+
 }

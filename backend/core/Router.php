@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Core;
 
 use Closure;
+use RuntimeException;
 
 final class Router
 {
@@ -17,39 +18,44 @@ final class Router
         $this->controllerResolver = $controllerResolver(...);
     }
 
-    public function get(string $uri, array $action): void
+    public function get(string $uri, array $action): Route
     {
-        $this->add('GET', $uri, $action);
+        return $this->add('GET', $uri, $action);
     }
 
-    public function post(string $uri, array $action): void
+    public function post(string $uri, array $action): Route
     {
-        $this->add('POST', $uri, $action);
+        return $this->add('POST', $uri, $action);
     }
 
-    public function put(string $uri, array $action): void
+    public function put(string $uri, array $action): Route
     {
-        $this->add('PUT', $uri, $action);
+        return $this->add('PUT', $uri, $action);
     }
 
-    public function patch(string $uri, array $action): void
+    public function patch(string $uri, array $action): Route
     {
-        $this->add('PATCH', $uri, $action);
+        return $this->add('PATCH', $uri, $action);
     }
 
-    public function delete(string $uri, array $action): void
+    public function delete(string $uri, array $action): Route
     {
-        $this->add('DELETE', $uri, $action);
+        return $this->add('DELETE', $uri, $action);
     }
 
     private function add(
         string $method,
         string $uri,
         array $action
-    ): void {
+    ): Route
+    {
         $uri = $this->normalizeUri($uri);
 
-        $this->routes[$method][$uri] = $action;
+        $route = new Route($action);
+
+        $this->routes[$method][$uri] = $route;
+
+        return $route;
     }
 
     public function dispatch(
@@ -57,25 +63,48 @@ final class Router
         string $uri
     ): void {
         $uri = $this->normalizeUri($uri);
+        $method = strtoupper($method);
 
-        $action = $this->routes[$method][$uri] ?? null;
+        $route = $this->routes[$method][$uri] ?? null;
 
-        if ($action === null) {
+        if ($route === null) {
             Response::notFound('Route not found.');
         }
 
-        [$controllerClass, $controllerMethod] = $action;
+        // Execute middleware before the controller.
+        foreach ($route->getMiddlewares() as $middlewareClass) {
+
+            if (!class_exists($middlewareClass)) {
+                throw new RuntimeException(
+                    "Middleware class {$middlewareClass} does not exist."
+                );
+            }
+
+            $middleware = new $middlewareClass();
+
+            if (!method_exists($middleware, 'handle')) {
+                throw new RuntimeException(
+                    "Middleware {$middlewareClass} must have a handle() method."
+                );
+            }
+
+            $middleware->handle();
+        }
+
+        // Resolve controller.
+        [$controllerClass, $controllerMethod] = $route->getAction();
 
         $controller = ($this->controllerResolver)(
             $controllerClass
         );
 
         if (!method_exists($controller, $controllerMethod)) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 "Controller method {$controllerMethod} does not exist."
             );
         }
 
+        // Execute controller method.
         $controller->$controllerMethod();
     }
 

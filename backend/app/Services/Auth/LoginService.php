@@ -119,4 +119,66 @@ class LoginService
             ]
         ];
     }
+
+    public function me(): ?array
+    {
+        if(
+            empty($_SESSION['authenticated']) ||
+            empty($_SESSION['user_id']) ||
+            empty($_SESSION['merchant_id'])
+        ) {
+            return null;
+        }
+
+        $pdo = $this->db->pdo();
+
+        $statement = $pdo->prepare(
+            'SELECT
+                       users.id AS user_id,
+                       users.name,
+                       users.email,
+                       users.status AS user_status,
+                       
+                       merchants.id AS merchant_id,
+                       merchants.business_name,
+                       merchants.merchant_code,
+                       merchants.status AS merchant_status
+                    FROM users
+                    INNER JOIN merchants ON merchants.id = users.merchant_id
+                    WHERE users.id = :user_id
+                    AND merchants.id = :merchant_id
+                    LIMIT 1'
+        );
+
+        $statement->execute([
+            'user_id' => $_SESSION['user_id'],
+            'merchant_id' => $_SESSION['merchant_id'],
+        ]);
+
+        $user = $statement->fetch(\PDO::FETCH_ASSOC);
+
+        if (!$user) {
+            return null;
+        }
+
+        return [
+            'user' => [
+                'id' => (int) $user['user_id'],
+                'name' => $user['name'],
+                'email' => $user['email'],
+                'status' => $user['user_status']
+            ],
+
+            'merchant' => [
+                'id' => (int) $user['merchant_id'],
+                'business_name' => $user['business_name'],
+                'merchant_code' => $user['merchant_code'],
+                'status' => $user['merchant_status']
+            ],
+
+            'is_active' =>
+                $user['user_status'] === 'active' &&
+                $user['merchant_status'] === 'active'
+        ];
+    }
 }
