@@ -55,7 +55,7 @@ class RegistrationService
                             business_name,
                             business_phone,
                             business_address,
-                            city
+                            city,
                             status
                         ) VALUES (
                             :merchant_code,
@@ -63,7 +63,7 @@ class RegistrationService
                             :business_name,
                             :business_phone,
                             :business_address,
-                            :city
+                            :city,
                             :status
                         )'
             );
@@ -112,6 +112,12 @@ class RegistrationService
             $userId = (int) $pdo->lastInsertId();
 
             $pdo->commit();
+
+            session_regenerate_id(true);
+
+            $_SESSION['user_id'] = $userId;
+            $_SESSION['merchant_id'] = $merchantId;
+            $_SESSION['authenticated'] = true;
 
             return [
                 'merchantId' => $merchantId,

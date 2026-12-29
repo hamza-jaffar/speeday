@@ -5,15 +5,18 @@ namespace Http\Controllers\Auth;
 use Core\Request;
 use Core\Response;
 use JsonException;
+use Service\Auth\LoginService;
 use Validators\AuthValidator;
 
 class LoginController
 {
     private AuthValidator $validator;
+    private LoginService $loginService;
 
-    public function __construct()
+    public function __construct(\Database $db)
     {
         $this->validator = new AuthValidator();
+        $this->loginService = new LoginService($db);
     }
 
     /**
@@ -33,9 +36,21 @@ class LoginController
             );
         }
 
-        Response::success(
-            message: 'You have successfully logged in.',
-        );
+        try {
+            $result = $this->loginService->login($data);
+
+            Response::success(
+                data: $result,
+                message: 'Login successful'
+            );
+
+
+        } catch (\DomainException $exception) {
+            Response::error(
+                message: $exception->getMessage(),
+                statusCode: $exception->getCode() ?: 401,
+            );
+        }
 
     }
 

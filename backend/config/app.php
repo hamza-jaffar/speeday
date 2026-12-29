@@ -11,7 +11,7 @@ return [
     'frontend_url' => $_ENV['FRONTEND_URL'] ?? 'http://localhost:5173',
     'timezone' => $_ENV['APP_TIMEZONE'] ?? 'Asia/Karachi',
 
-    'set_pending_status' => true,
+    'set_pending_status' => false,
 
     'session' => [
         'name' => 'SPEEDAY_MERCHANT_SESSION',
