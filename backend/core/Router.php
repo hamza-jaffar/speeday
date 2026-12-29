@@ -80,7 +80,7 @@ final class Router
                 );
             }
 
-            $middleware = new $middlewareClass();
+            $middleware = ($this->controllerResolver)($middlewareClass);
 
             if (!method_exists($middleware, 'handle')) {
                 throw new RuntimeException(

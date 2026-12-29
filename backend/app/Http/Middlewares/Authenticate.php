@@ -2,11 +2,17 @@
 
 namespace Http\Middlewares;
 
+use Core\RequestContext;
 use Core\Response;
 class Authenticate
 {
+    public function __construct(private \Database $db) {}
+
     public function handle(): void
     {
+        RequestContext::clear();
+
+        // Check session authentication.
         if (
             empty($_SESSION['authenticated']) ||
             empty($_SESSION['user_id']) ||
@@ -17,5 +23,62 @@ class Authenticate
                 statusCode: 401
             );
         }
+
+        $pdo = $this->db->pdo();
+
+        $statement = $pdo->prepare(
+            'SELECT
+                        users.id AS user_id,
+                        users.name,
+                        users.email,
+                        users.status AS user_status,
+                    
+                        merchants.id AS merchant_id,
+                        merchants.business_name,
+                        merchants.merchant_code,
+                        merchants.status AS merchant_status
+                    
+                    FROM users
+                    INNER JOIN merchants ON merchants.id = users.merchant_id
+                    WHERE users.id = :user_id
+                    AND merchants.id = :merchant_id
+                    LIMIT 1'
+        );
+
+        $statement->execute([
+            'user_id' => $_SESSION['user_id'],
+            'merchant_id' => $_SESSION['merchant_id']
+        ]);
+
+        $record = $statement->fetch(\PDO::FETCH_ASSOC);
+
+        if (!$record) {
+            $_SESSION = [];
+
+            Response::error(
+                message: 'Invalid authentication session.',
+                statusCode: 401
+            );
+        }
+
+        $user = [
+            'id' => (int) $record['user_id'],
+            'name' => $record['name'],
+            'email' => $record['email'],
+            'status' => $record['user_status']
+        ];
+
+        $merchant = [
+            'id' => (int) $record['merchant_id'],
+            'business_name' => $record['business_name'],
+            'merchant_code' => $record['merchant_code'],
+            'status' => $record['merchant_status']
+        ];
+
+        // Store information for the current request.
+        RequestContext::setAuthenticatedUser(
+            $user,
+            $merchant
+        );
     }
 }
