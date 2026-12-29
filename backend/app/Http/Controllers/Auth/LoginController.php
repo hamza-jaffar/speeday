@@ -1,6 +1,6 @@
 <?php
 
-namespace Http\Controllers\Authentication;
+namespace Http\Controllers\Auth;
 
 use Core\Request;
 use Core\Response;

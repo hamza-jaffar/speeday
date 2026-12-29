@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Http\Controllers\Authentication\LoginController;
-use Http\Controllers\Authentication\RegisterController;
+use Http\Controllers\Auth\LoginController;
+use Http\Controllers\Auth\RegisterController;
 use Core\Router;
 
 return static function (Router $router): void

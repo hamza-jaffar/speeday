@@ -52,7 +52,7 @@ final class Response
      * Send an unauthorized response.
      */
     public static function unauthorized(
-        string $message = 'Authentication required.'
+        string $message = 'Auth required.'
     ): never
     {
         self::error($message, 401);

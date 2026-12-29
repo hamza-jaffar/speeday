@@ -17,10 +17,15 @@ const STORAGE_PATH = BASE_PATH . '/storage';
 require_once BASE_PATH . '/vendor/autoload.php';
 
 /*
- * Load Helpers
+ * Load Core Functions
  */
 require_once BASE_PATH . '/core/Response.php';
 require_once BASE_PATH . '/core/Request.php';
+
+/*
+ * Load Helpers
+ */
+require_once __DIR__ . '/../helpers/config.php';
 
 /*
  * Load Environment Variables

@@ -13,6 +13,7 @@ class AuthValidator
         $validator
             ->email($data, 'email')
             ->required($data, 'email')
+
             ->required($data, 'password')
             ->min($data, 'password', 8)
             ->max($data, 'password', 20);
@@ -28,13 +29,26 @@ class AuthValidator
 
         $validator
             ->required($data, 'business_name')
+            ->max($data, 'business_name', 150)
+
             ->required($data, 'business_email')
             ->email($data, 'business_email')
+            ->max($data, 'business_email', 191)
+
             ->required($data, 'business_phone')
+            ->max($data, 'business_phone', 30)
+
             ->required($data, 'business_address')
+            ->max($data, 'business_address', 500)
+            ->max($data, 'city', 100)
+
             ->required($data, 'name')
+            ->max($data, 'name', 150)
+
             ->required($data, 'email')
             ->email($data, 'email')
+            ->max($data, 'email', 191)
+
             ->required($data, 'password')
             ->min($data, 'password', 8)
             ->max($data, 'password', 72)
