@@ -19,8 +19,8 @@ require_once BASE_PATH . '/vendor/autoload.php';
 /*
  * Load Helpers
  */
-require_once BASE_PATH . '/core/response.php';
-require_once BASE_PATH . '/core/request.php';
+require_once BASE_PATH . '/core/Response.php';
+require_once BASE_PATH . '/core/Request.php';
 
 /*
  * Load Environment Variables

@@ -14,7 +14,7 @@ final class Router
 
     public function __construct(callable $controllerResolver)
     {
-        $this->controllerResolver = Closure::fromCallable($controllerResolver);
+        $this->controllerResolver = $controllerResolver(...);
     }
 
     public function get(string $uri, array $action): void
@@ -61,7 +61,7 @@ final class Router
         $action = $this->routes[$method][$uri] ?? null;
 
         if ($action === null) {
-            \Core\Response::notFound('Route not found.');
+            Response::notFound('Route not found.');
         }
 
         [$controllerClass, $controllerMethod] = $action;
