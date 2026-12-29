@@ -1,0 +1,22 @@
+{
+    "name": "hamzajaffar/speeday_merchant_portal",
+    "description": "Backend of Speeday merchant portal a Courier Management System",
+    "autoload": {
+        "psr-4": {
+            "Core\\": "core/",
+            "Service\\": "app/Services/",
+            "Http\\": "app/Http",
+            "Models\\": "app/Models/",
+            "Validators\\": "app/Validators/"
+        }
+    },
+    "authors": [
+        {
+            "name": "hamza-jaffar",
+            "email": "hamzajaffer231006@gmail.com"
+        }
+    ],
+    "require": {
+        "vlucas/phpdotenv": "^5.8"
+    }
+}

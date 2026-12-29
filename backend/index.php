@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+use Core\Request;
+use Core\Router;
+
+$bootstrap = require __DIR__ . '/config/bootstrap.php';
+
+$db = $bootstrap['db'];
+
+$router = new Router(
+    fn(string $controllerClass) => new $controllerClass($db)
+);
+
+$authRoutes = require __DIR__ . '/routes/auth.php';
+$authRoutes($router);
+
+$path = Request::path();
+
+$basePath = '/speeday/backend';
+
+if ($path === $basePath) {
+    $path = '/';
+} elseif (str_starts_with($path, $basePath . '/')) {
+    $path = substr($path, strlen($basePath));
+}
+
+$router->dispatch(
+    Request::method(),
+    $path
+);
