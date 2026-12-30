@@ -27,7 +27,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         </label>
 
         <div
-          className={`flex h-12 items-center gap-3 rounded-xl border bg-white px-4 transition-all
+          className={`flex h-10 items-center gap-3 rounded-xl border bg-white px-4 transition-all
                     ${
                       error
                         ? "border-red-400 focus-within:ring-2 focus-within:ring-red-100"
@@ -49,7 +49,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="text-gray-400 transition hover:text-[#EB6119]"
+              className="text-gray-400 cursor-pointer transition hover:text-[#EB6119]"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}

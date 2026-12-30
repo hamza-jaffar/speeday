@@ -16,6 +16,9 @@ $router = new Router(
 $authRoutes = require __DIR__ . '/routes/auth.php';
 $authRoutes($router);
 
+$profileRoutes = require __DIR__ . '/routes/profile.php';
+$profileRoutes($router);
+
 $path = Request::path();
 
 $basePath = '/speeday/backend';

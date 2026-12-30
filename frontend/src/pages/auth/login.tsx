@@ -14,8 +14,8 @@ export default function LoginPage() {
           </span>
         </div>
 
-        <h1 className="text-[34px] font-bold leading-tight tracking-[-0.035em] text-[#171717]">
-          Welcome back
+        <h1 className="text-[32px] font-bold leading-[1.2] tracking-[-1.2px] text-[#171717]">
+          Welcome back<span className="text-brand-orange">.</span>
         </h1>
         <p className="mt-2 text-sm leading-6 text-[#858078]">
           Sign in to manage your shipping operations.
@@ -28,7 +28,7 @@ export default function LoginPage() {
         Don't have an account?{" "}
         <Link
           to="/register"
-          className="font-bold text-brand-orange transition hover:text-[#C94E11]"
+          className="font-medium text-brand-orange transition hover:text-[#C94E11]"
         >
           Create account
         </Link>

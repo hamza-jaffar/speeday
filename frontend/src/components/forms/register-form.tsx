@@ -303,7 +303,7 @@ export default function RegisterForm({
           <Button
             type="submit"
             loading={isSubmitting}
-            className="h-12 flex-1 rounded-xl text-sm shadow-[0_8px_20px_rgba(235,97,25,.18)]"
+            className="h-10 flex-1 rounded-xl text-sm shadow-[0_8px_20px_rgba(235,97,25,.18)]"
           >
             <span>{submitLabel}</span>
             {!isSubmitting && <ArrowRight size={17} />}

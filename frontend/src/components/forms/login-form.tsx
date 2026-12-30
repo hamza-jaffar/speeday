@@ -106,7 +106,7 @@ export default function LoginForm() {
 
           <Link
             to="/forgot-password"
-            className="text-[13px] font-bold text-brand-orange transition hover:text-[#C94E11]"
+            className="text-sm font-medium text-brand-orange transition hover:text-[#C94E11]"
           >
             Forgot password?
           </Link>
@@ -115,7 +115,7 @@ export default function LoginForm() {
         <Button
           type="submit"
           loading={isSubmitting}
-          className="mt-1 h-13 rounded-xl text-[15px] shadow-[0_12px_28px_rgba(235,97,25,.22)]"
+          className="mt-1 h-10 rounded-xl text-[15px] shadow-[0_12px_28px_rgba(235,97,25,.22)]"
         >
           <span>{isSubmitting ? "Signing in..." : "Sign in"}</span>
           {!isSubmitting && <ArrowRight size={18} strokeWidth={2.2} />}
