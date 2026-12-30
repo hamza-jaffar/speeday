@@ -7,9 +7,13 @@ use Database;
 
 class LoginService
 {
+    private RememberTokenService $rememberTokenService;
+
     public function __construct(
         private Database $db,
-    ) {}
+    ) {
+        $this->rememberTokenService = new RememberTokenService($db);
+    }
 
     /**
      * @throws \Exception
@@ -43,7 +47,11 @@ class LoginService
 
         $user = $statement->fetch(\PDO::FETCH_ASSOC);
 
-        if ( $user['locked_until'] !== null && strtotime($user['locked_until']) > strtotime('now'))
+        if (!$user) {
+            throw new \DomainException('Invalid credentials', 401);
+        }
+
+        if ($user['locked_until'] !== null && strtotime($user['locked_until']) > strtotime('now'))
         {
             throw new \DomainException('Too many failed login attempts. Please try again later.', 401);
         } elseif ($user['locked_until'] !== null && strtotime($user['locked_until']) <= strtotime('now'))
@@ -56,7 +64,7 @@ class LoginService
             $user['locked_until'] = null;
         }
 
-        if (!$user || !password_verify($credentials['password'], $user['password']))
+        if (!password_verify($credentials['password'], $user['password']))
         {
             $maxAttempts = 5;
 
@@ -87,9 +95,17 @@ class LoginService
 
         session_regenerate_id(true);
 
-        $_SESSION['user_id'] = $user['user_id'];
-        $_SESSION['merchant_id'] = $user['merchant_id'];
+        $_SESSION['user_id'] = (int) $user['user_id'];
+        $_SESSION['merchant_id'] = (int) $user['merchant_id'];
         $_SESSION['authenticated'] = true;
+
+        $rememberMe = filter_var($credentials['remember_me'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        if ($rememberMe) {
+            $this->rememberTokenService->issue((int) $user['user_id']);
+        } else {
+            $this->rememberTokenService->clear((int) $user['user_id']);
+        }
 
         $update = $pdo->prepare(
             'UPDATE users
@@ -119,6 +135,31 @@ class LoginService
                 'code' => $user['merchant_code'],
             ]
         ];
+    }
+
+    public function logout(): void
+    {
+        $userId = !empty($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
+        $this->rememberTokenService->clear($userId);
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            $_SESSION = [];
+
+            if (ini_get('session.use_cookies')) {
+                $params = session_get_cookie_params();
+
+                setcookie(session_name(), '', [
+                    'expires' => time() - 3600,
+                    'path' => $params['path'],
+                    'domain' => $params['domain'],
+                    'secure' => $params['secure'],
+                    'httponly' => $params['httponly'],
+                    'samesite' => $params['samesite'] ?? 'Lax',
+                ]);
+            }
+
+            session_destroy();
+        }
     }
 
     public function me(): ?array

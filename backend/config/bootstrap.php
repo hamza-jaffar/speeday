@@ -59,6 +59,25 @@ ini_set('log_errors', true);
 ini_set('log_errors', STORAGE_PATH . '/logs/php-errors.log');
 
 /*
+ * Configure CORS for Frontend Requests
+ */
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$allowedOrigin = rtrim((string) ($app['frontend_url'] ?? ''), '/');
+
+if ($origin !== '' && $allowedOrigin !== '' && strcasecmp($origin, $allowedOrigin) === 0) {
+    header("Access-Control-Allow-Origin: {$origin}");
+    header('Access-Control-Allow-Credentials: true');
+    header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type, Accept, Authorization, X-Requested-With');
+    header('Vary: Origin');
+
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+        http_response_code(204);
+        exit;
+    }
+}
+
+/*
  * Configure Session
  */
 if (session_status() !== PHP_SESSION_ACTIVE) {

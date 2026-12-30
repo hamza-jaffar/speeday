@@ -4,20 +4,37 @@ namespace Http\Middlewares;
 
 use Core\RequestContext;
 use Core\Response;
+use Service\Auth\RememberTokenService;
+
 class Authenticate
 {
-    public function __construct(private \Database $db) {}
+    private RememberTokenService $rememberTokenService;
+
+    public function __construct(private \Database $db)
+    {
+        $this->rememberTokenService = new RememberTokenService($db);
+    }
 
     public function handle(): void
     {
         RequestContext::clear();
 
-        // Check session authentication.
+        // Check session authentication, or restore from remember-me cookie.
         if (
             empty($_SESSION['authenticated']) ||
             empty($_SESSION['user_id']) ||
             empty($_SESSION['merchant_id'])
         ) {
+            $restored = $this->rememberTokenService->attemptSessionRestore();
+
+            if ($restored !== null) {
+                RequestContext::setAuthenticatedUser(
+                    $restored['user'],
+                    $restored['merchant']
+                );
+                return;
+            }
+
             Response::error(
                 message: 'Unauthenticated. Please log in.',
                 statusCode: 401

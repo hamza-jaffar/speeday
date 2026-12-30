@@ -23,4 +23,9 @@ return [
         'httponly' => true,
         'samesite' => 'Lax',
     ],
+
+    'remember_me' => [
+        'cookie_name' => 'SPEEDAY_REMEMBER_TOKEN',
+        'lifetime' => 60 * 60 * 24 * 30,
+    ],
 ];

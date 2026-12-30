@@ -1,3 +1,44 @@
+import { Clock } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
+import Button from "@/components/ui/button";
+import { useAuth } from "@/hooks/use-auth";
+import AuthLayout from "@/layouts/auth-layout";
+
 export default function PendingApprovalPage() {
-  return <p>Pending Approval Page</p>;
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+
+  const handleBackToLogin = async () => {
+    await logout();
+    navigate("/login", { replace: true });
+  };
+
+  return (
+    <AuthLayout>
+      <div className="text-center">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-orange-50 text-brand-orange">
+          <Clock size={24} />
+        </div>
+
+        <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#171717]">
+          Account pending approval
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-[#858078]">
+          Your merchant account has been registered and is currently awaiting
+          administrator approval. You will be able to sign in once it is
+          activated.
+        </p>
+
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleBackToLogin}
+          className="mt-6 h-11 rounded-xl"
+        >
+          Back to sign in
+        </Button>
+      </div>
+    </AuthLayout>
+  );
 }
