@@ -18,6 +18,7 @@ import {
 import { extractApiError } from "@/lib/axios";
 import { shipmentService } from "@/services/shipment.service";
 import type { Shipment, ShipmentListResponse } from "@/types/shipment";
+import Heading from "@/components/ui/heading";
 
 const STATUS_TABS = [
   { key: "", label: "All" },
@@ -148,7 +149,9 @@ export default function ShipmentsListPage() {
         setConfirmAction(null);
         await loadShipments();
       } catch (err) {
-        toast.error(extractApiError(err, "Failed to cancel shipments.").message);
+        toast.error(
+          extractApiError(err, "Failed to cancel shipments.").message,
+        );
         setConfirmAction(null);
       } finally {
         setBulkBusy(false);
@@ -191,14 +194,10 @@ export default function ShipmentsListPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
-            Shipments
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Create, track, book, cancel, and manage all your courier shipments.
-          </p>
-        </div>
+        <Heading
+          title="Shipments"
+          description="Create, track, book, cancel, and manage all your courier shipments."
+        />
 
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -260,7 +259,7 @@ export default function ShipmentsListPage() {
 
       {/* Filters */}
       <Card className="rounded-2xl shadow-[0_6px_20px_rgba(47,37,26,.04)]">
-        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+        <CardContent className="flex flex-col gap-3 px-4 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search
               size={16}
@@ -311,7 +310,7 @@ export default function ShipmentsListPage() {
       )}
 
       {/* Data Table */}
-      <Card className="overflow-hidden rounded-2xl shadow-[0_6px_20px_rgba(47,37,26,.04)]">
+      <Card className="gap-0 overflow-hidden rounded-2xl py-0 shadow-[0_6px_20px_rgba(47,37,26,.04)]">
         <CardContent className="p-0">
           <ShipmentsTable
             shipments={shipments}

@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { extractApiError } from "@/lib/axios";
 import { shipmentService } from "@/services/shipment.service";
 import type { Shipment, ShipmentReturn } from "@/types/shipment";
+import Heading from "@/components/ui/heading";
 
 export default function ShipmentReturnsPage() {
   const location = useLocation();
@@ -124,15 +125,11 @@ export default function ShipmentReturnsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
-          Shipment Returns
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Request and track Return-to-Origin (RTO) or merchant-requested parcel
-          returns.
-        </p>
-      </div>
+      <Heading
+        title="Shipment Returns"
+        description="Request and track Return-to-Origin (RTO) or merchant-requested parcel
+          returns."
+      />
 
       {error && (
         <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
@@ -146,7 +143,7 @@ export default function ShipmentReturnsPage() {
         onCreated={() => void loadData()}
       />
 
-      <Card className="overflow-hidden rounded-2xl shadow-[0_6px_20px_rgba(47,37,26,.04)]">
+      <Card className="gap-0 overflow-hidden rounded-2xl py-0 shadow-[0_6px_20px_rgba(47,37,26,.04)]">
         <CardHeader className="border-b border-border pb-3">
           <CardTitle className="text-base">Return History</CardTitle>
         </CardHeader>

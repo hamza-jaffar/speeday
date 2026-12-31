@@ -22,6 +22,7 @@ import {
 import { extractApiError } from "@/lib/axios";
 import { shipmentService } from "@/services/shipment.service";
 import type { BulkUpload, BulkUploadDetail } from "@/types/shipment";
+import Heading from "@/components/ui/heading";
 
 export default function BulkUploadPage() {
   const [uploads, setUploads] = useState<BulkUpload[]>([]);
@@ -134,19 +135,10 @@ export default function BulkUploadPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
-            Bulk Shipment Upload
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Upload a CSV file to validate and create multiple shipments at once.
-            Files are stored in{" "}
-            <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
-              storage/public/shipment_bulk
-            </code>
-            .
-          </p>
-        </div>
+        <Heading
+          title="Bulk Shipment Upload"
+          description="Upload a CSV file to validate and create multiple shipments at once."
+        />
 
         <a
           href={shipmentService.getBulkTemplateUrl()}
@@ -210,7 +202,7 @@ export default function BulkUploadPage() {
 
       {/* Active Batch Rows Preview */}
       {activeBatch && (
-        <Card className="overflow-hidden rounded-2xl shadow-[0_6px_20px_rgba(47,37,26,.04)]">
+        <Card className="gap-0 overflow-hidden rounded-2xl py-0 shadow-[0_6px_20px_rgba(47,37,26,.04)]">
           <CardHeader className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <div className="flex items-center gap-2.5">
@@ -254,7 +246,7 @@ export default function BulkUploadPage() {
       )}
 
       {/* Upload History */}
-      <Card className="overflow-hidden rounded-2xl shadow-[0_6px_20px_rgba(47,37,26,.04)]">
+      <Card className="gap-0 overflow-hidden rounded-2xl py-0 shadow-[0_6px_20px_rgba(47,37,26,.04)]">
         <CardHeader className="border-b border-border pb-3">
           <CardTitle className="text-base">Upload History</CardTitle>
         </CardHeader>

@@ -14,6 +14,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { extractApiError } from "@/lib/axios";
 import { shipmentService } from "@/services/shipment.service";
 import type { PickupRequest, Shipment } from "@/types/shipment";
+import Heading from "@/components/ui/heading";
 
 export default function PickupRequestsPage() {
   const location = useLocation();
@@ -117,14 +118,10 @@ export default function PickupRequestsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
-          Pickup Requests
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Schedule courier pickups for your pending or booked shipments.
-        </p>
-      </div>
+      <Heading
+        title="Pickup Requests"
+        description="Schedule courier pickups for your pending or booked shipments."
+      />
 
       {error && (
         <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
@@ -138,7 +135,7 @@ export default function PickupRequestsPage() {
         onCreated={() => void loadData()}
       />
 
-      <Card className="overflow-hidden rounded-2xl shadow-[0_6px_20px_rgba(47,37,26,.04)]">
+      <Card className="gap-0 overflow-hidden rounded-2xl py-0 shadow-[0_6px_20px_rgba(47,37,26,.04)]">
         <CardHeader className="border-b border-border pb-3">
           <CardTitle className="text-base">Pickup Request History</CardTitle>
         </CardHeader>
@@ -202,8 +199,7 @@ export default function PickupRequestsPage() {
                       <ShipmentStatusBadge status={viewPickup.status} />
                     </div>
                     <DialogPrimitive.Description className="mt-0.5 text-xs text-muted-foreground">
-                      Created{" "}
-                      {new Date(viewPickup.created_at).toLocaleString()}
+                      Created {new Date(viewPickup.created_at).toLocaleString()}
                     </DialogPrimitive.Description>
                   </div>
                   <Button

@@ -25,6 +25,9 @@ $shipmentRoutes($router);
 $auditRoutes = require __DIR__ . '/routes/audit.php';
 $auditRoutes($router);
 
+$dashboardRoutes = require __DIR__ . '/routes/dashboard.php';
+$dashboardRoutes($router);
+
 $path = Request::path();
 
 $basePath = '/speeday/backend';

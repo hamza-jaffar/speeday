@@ -1,79 +1,142 @@
-import { Building2, Mail, Package, ShieldCheck, UserRound } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Plus, RefreshCw, ShieldCheck, Truck } from "lucide-react";
+import { Link } from "react-router-dom";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { DashboardActivity } from "@/components/dashboard/dashboard-activity";
+import { DashboardCharts } from "@/components/dashboard/dashboard-charts";
+import { DashboardStatsGrid } from "@/components/dashboard/dashboard-stats";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
+import { extractApiError } from "@/lib/axios";
+import { dashboardService } from "@/services/dashboard.service";
+import type {
+  DashboardOverviewResponse,
+  DashboardRange,
+} from "@/types/dashboard";
+import Heading from "@/components/ui/heading";
 
 export default function DashboardPage() {
   const { user, merchant } = useAuth();
+  const [range, setRange] = useState<DashboardRange>(30);
+  const [data, setData] = useState<DashboardOverviewResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
+
+  const fetchDashboard = useCallback(
+    async (selectedRange: DashboardRange, isManualRefresh = false) => {
+      if (isManualRefresh) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+
+      try {
+        const res = await dashboardService.getOverview(selectedRange);
+        setData(res);
+        setError("");
+      } catch (err) {
+        setError(
+          extractApiError(err, "Failed to load dashboard overview.").message,
+        );
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    void fetchDashboard(range);
+  }, [range, fetchDashboard]);
+
+  const handleRangeChange = (nextRange: DashboardRange) => {
+    if (nextRange !== range) {
+      setRange(nextRange);
+    }
+  };
 
   return (
-    <div>
-      <div className="mb-8">
-        <div className="mb-2 flex items-center gap-2">
-          <ShieldCheck size={16} className="text-primary" />
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-            Merchant Portal
-          </span>
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <Heading
+          title={`Welcome back, ${user?.name}`}
+          description="Here is a live overview of your courier shipments, deliveries, COD
+            totals, and pickup activity."
+        />
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void fetchDashboard(range, true)}
+            disabled={loading || refreshing}
+            className="h-9 rounded-lg"
+          >
+            <RefreshCw
+              size={14}
+              className={refreshing ? "animate-spin" : undefined}
+            />
+            Refresh
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-9 rounded-lg"
+            render={<Link to="/shipments/pickups" />}
+          >
+            <Truck size={14} />
+            Pickups
+          </Button>
+          <Button
+            size="sm"
+            className="h-9 rounded-lg"
+            render={<Link to="/shipments/create" />}
+          >
+            <Plus size={14} />
+            New Shipment
+          </Button>
         </div>
-        <h1 className="text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
-          Welcome, {user?.name}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Manage your courier shipments and merchant account from here.
-        </p>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <Card className="rounded-2xl shadow-[0_6px_20px_rgba(47,37,26,.04)]">
-          <CardContent className="p-6">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-              <Building2 size={20} />
-            </div>
-            <p className="text-xs font-medium text-muted-foreground">Business</p>
-            <p className="mt-1 text-lg font-semibold text-foreground">
-              {merchant?.business_name}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Code: {merchant?.merchant_code}
-            </p>
-          </CardContent>
-        </Card>
+      {error && (
+        <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive sm:flex-row sm:items-center">
+          <span>{error}</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void fetchDashboard(range, true)}
+            className="h-8 rounded-md border-destructive/30 text-destructive hover:bg-destructive/10"
+          >
+            Retry
+          </Button>
+        </div>
+      )}
 
-        <Card className="rounded-2xl shadow-[0_6px_20px_rgba(47,37,26,.04)]">
-          <CardContent className="p-6">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-              <UserRound size={20} />
-            </div>
-            <p className="text-xs font-medium text-muted-foreground">
-              Account Owner
-            </p>
-            <p className="mt-1 text-lg font-semibold text-foreground">
-              {user?.name}
-            </p>
-            <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Mail size={13} />
-              {user?.email}
-            </p>
-          </CardContent>
-        </Card>
+      {/* Statistics Cards */}
+      <DashboardStatsGrid stats={data?.stats ?? null} loading={loading} />
 
-        <Card className="rounded-2xl shadow-[0_6px_20px_rgba(47,37,26,.04)]">
-          <CardContent className="p-6">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-              <Package size={20} />
-            </div>
-            <p className="text-xs font-medium text-muted-foreground">
-              Portal Status
-            </p>
-            <p className="mt-1 text-lg font-semibold capitalize text-foreground">
-              {merchant?.status ?? "active"}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Authenticated session active
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Charts */}
+      <DashboardCharts
+        shipmentsOverTime={data?.charts.shipments_over_time ?? []}
+        statusDistribution={data?.charts.status_distribution ?? []}
+        deliveryOutcome={data?.charts.delivery_outcome ?? null}
+        range={range}
+        onRangeChange={handleRangeChange}
+        loading={loading}
+      />
+
+      {/* Recent Activity */}
+      <DashboardActivity
+        shipments={data?.recent.shipments ?? []}
+        trackingUpdates={data?.recent.tracking_updates ?? []}
+        pickupRequests={data?.recent.pickup_requests ?? []}
+        loading={loading}
+      />
     </div>
   );
 }

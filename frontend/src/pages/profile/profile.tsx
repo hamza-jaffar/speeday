@@ -15,6 +15,7 @@ import {
 import { extractApiError } from "@/lib/axios";
 import { profileService } from "@/services/profile.service";
 import type { ProfileData } from "@/types/profile";
+import Heading from "@/components/ui/heading";
 
 export default function ProfilePage() {
   const [profile, setProfile] = useState<ProfileData | null>(null);
@@ -98,14 +99,10 @@ export default function ProfilePage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
-            Profile &amp; Merchant Settings
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage your personal account details and merchant business profile.
-          </p>
-        </div>
+        <Heading
+          title="Profile &amp; Merchant Settings"
+          description="Manage your personal account details and merchant business profile."
+        />
 
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline" className="bg-card px-3 py-1 font-semibold">

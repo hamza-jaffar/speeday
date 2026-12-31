@@ -30,6 +30,7 @@ import {
 import { extractApiError } from "@/lib/axios";
 import { shipmentService } from "@/services/shipment.service";
 import type { ShipmentDetailResponse } from "@/types/shipment";
+import Heading from "@/components/ui/heading";
 
 export default function ShipmentDetailPage() {
   const { id } = useParams();
@@ -186,14 +187,12 @@ export default function ShipmentDetailPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-[-0.03em]">
-              Edit Shipment {shipment.tracking_number}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Update shipment details and recalculate courier charges.
-            </p>
-          </div>
+
+          <Heading
+            title={`Edit Shipment ${shipment.tracking_number}`}
+            description="Update shipment details and recalculate courier charges."
+          />
+
           <Button
             type="button"
             variant="outline"

@@ -18,11 +18,10 @@ import {
 import { extractApiError } from "@/lib/axios";
 import { auditService } from "@/services/audit.service";
 import type { AuditLog, AuditLogListResponse } from "@/types/audit";
+import Heading from "@/components/ui/heading";
 
 function formatFieldLabel(key: string): string {
-  return key
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase());
+  return key.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
 function formatAuditValue(value: unknown): string {
@@ -63,10 +62,7 @@ function AuditValuesView({
     });
 
     const changedRows = rows.filter((r) => r.changed);
-    const orderedRows = [
-      ...changedRows,
-      ...rows.filter((r) => !r.changed),
-    ];
+    const orderedRows = [...changedRows, ...rows.filter((r) => !r.changed)];
 
     return (
       <div className="space-y-2">
@@ -96,9 +92,7 @@ function AuditValuesView({
                 {orderedRows.map((row) => (
                   <tr
                     key={row.key}
-                    className={
-                      row.changed ? "bg-amber-50/60" : "bg-background"
-                    }
+                    className={row.changed ? "bg-amber-50/60" : "bg-background"}
                   >
                     <td className="px-3 py-2 font-medium text-foreground">
                       <div className="flex items-center gap-1.5">
@@ -225,15 +219,11 @@ export default function AuditLogsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
-            Audit Logs
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Complete activity trail of every action performed across your
-            merchant portal.
-          </p>
-        </div>
+        <Heading
+          title="Audit Logs"
+          description="Complete activity trail of every action performed across your
+            merchant portal."
+        />
 
         {(search ||
           moduleFilter !== "all" ||
@@ -253,7 +243,7 @@ export default function AuditLogsPage() {
 
       {/* Filters */}
       <Card className="rounded-2xl shadow-[0_6px_20px_rgba(47,37,26,.04)]">
-        <CardContent className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <CardContent className="grid gap-3 px-4 sm:grid-cols-2 lg:grid-cols-5">
           <div className="relative sm:col-span-2 lg:col-span-1">
             <Search
               size={15}
@@ -347,7 +337,7 @@ export default function AuditLogsPage() {
       )}
 
       {/* Table */}
-      <Card className="overflow-hidden rounded-2xl shadow-[0_6px_20px_rgba(47,37,26,.04)]">
+      <Card className="gap-0 overflow-hidden rounded-2xl py-0 shadow-[0_6px_20px_rgba(47,37,26,.04)]">
         <CardContent className="p-0">
           <AuditLogsTable
             logs={logs}
@@ -469,7 +459,9 @@ export default function AuditLogsPage() {
                   </div>
                   {selectedLog.user_agent && (
                     <div className="sm:col-span-2">
-                      <span className="text-muted-foreground">User Agent: </span>
+                      <span className="text-muted-foreground">
+                        User Agent:{" "}
+                      </span>
                       <span className="break-all font-medium">
                         {selectedLog.user_agent}
                       </span>

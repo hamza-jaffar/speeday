@@ -131,7 +131,7 @@ export default function LoginForm() {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="mt-1 h-12 w-full rounded-xl text-[15px] font-semibold shadow-[0_12px_28px_rgba(235,97,25,.22)]"
+          className="mt-1 h-12 w-full text-[15px] font-semibold shadow-[0_12px_28px_rgba(235,97,25,.22)]"
         >
           {isSubmitting && <LoaderCircle size={18} className="animate-spin" />}
           <span>{isSubmitting ? "Signing in..." : "Sign in"}</span>

@@ -31,7 +31,9 @@ export default function MerchantLayout() {
   const { merchant } = useAuth();
   const pageTitle =
     routeTitles[pathname] ??
-    (pathname.startsWith("/shipments/") ? "Shipment Details" : "Merchant Portal");
+    (pathname.startsWith("/shipments/")
+      ? "Shipment Details"
+      : "Merchant Portal");
 
   return (
     <SidebarProvider>
@@ -63,8 +65,8 @@ export default function MerchantLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto max-w-6xl">
+        <main className="flex-1 p-4 md:p-8">
+          <div className="mx-auto">
             <Outlet />
           </div>
         </main>
