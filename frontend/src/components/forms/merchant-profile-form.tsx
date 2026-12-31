@@ -4,6 +4,7 @@ import {
   Building2,
   CheckCircle2,
   Globe,
+  LoaderCircle,
   Mail,
   MapPin,
   Phone,
@@ -11,8 +12,10 @@ import {
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 
-import Button from "@/components/ui/button";
-import Input from "@/components/ui/input";
+import FormInput from "@/components/forms/form-input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/use-auth";
 import { extractApiError } from "@/lib/axios";
 import {
@@ -102,7 +105,7 @@ export default function MerchantProfileForm({
       {formError && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           {formError}
         </div>
@@ -120,7 +123,7 @@ export default function MerchantProfileForm({
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input
+          <FormInput
             id="merchant_business_name"
             label="Business Name"
             placeholder="Your business name"
@@ -131,7 +134,7 @@ export default function MerchantProfileForm({
             {...register("business_name")}
           />
 
-          <Input
+          <FormInput
             id="merchant_business_email"
             label="Business Email"
             type="email"
@@ -143,7 +146,7 @@ export default function MerchantProfileForm({
             {...register("business_email")}
           />
 
-          <Input
+          <FormInput
             id="merchant_business_phone"
             label="Business Phone"
             type="tel"
@@ -155,7 +158,7 @@ export default function MerchantProfileForm({
             {...register("business_phone")}
           />
 
-          <Input
+          <FormInput
             id="merchant_city"
             label="City"
             placeholder="City"
@@ -166,7 +169,7 @@ export default function MerchantProfileForm({
             {...register("city")}
           />
 
-          <Input
+          <FormInput
             id="merchant_country"
             label="Country"
             placeholder="Pakistan"
@@ -178,28 +181,24 @@ export default function MerchantProfileForm({
           />
 
           <div className="space-y-2 sm:col-span-2">
-            <label
+            <Label
               htmlFor="merchant_business_address"
-              className="block text-sm font-semibold text-[#252525]"
+              className="text-sm font-semibold text-foreground"
             >
               Business Address
-            </label>
-            <textarea
+            </Label>
+            <Textarea
               id="merchant_business_address"
               rows={3}
               placeholder="Street address, building, suite..."
               maxLength={500}
               autoComplete="street-address"
               aria-invalid={Boolean(errors.business_address)}
-              className={`min-h-22 w-full resize-y rounded-xl border bg-white px-4 py-3 text-sm text-[#111] outline-none transition placeholder:text-gray-400 focus:border-brand-orange focus:ring-2 focus:ring-orange-100 ${
-                errors.business_address
-                  ? "border-red-400 focus:ring-red-100"
-                  : "border-gray-200"
-              }`}
+              className="min-h-22 rounded-xl bg-background/40 shadow-none"
               {...register("business_address")}
             />
             {errors.business_address?.message && (
-              <p className="text-xs text-red-500">
+              <p className="text-xs text-destructive">
                 {errors.business_address.message}
               </p>
             )}
@@ -209,11 +208,14 @@ export default function MerchantProfileForm({
         <div className="flex justify-end pt-2">
           <Button
             type="submit"
-            loading={isSubmitting}
-            disabled={!isDirty}
-            className="h-10 w-full sm:w-auto sm:px-4"
+            disabled={isSubmitting || !isDirty}
+            className="h-11 w-full rounded-xl sm:w-auto sm:px-6"
           >
-            <Save size={16} />
+            {isSubmitting ? (
+              <LoaderCircle size={16} className="animate-spin" />
+            ) : (
+              <Save size={16} />
+            )}
             <span>{isSubmitting ? "Saving..." : "Save Merchant Info"}</span>
           </Button>
         </div>

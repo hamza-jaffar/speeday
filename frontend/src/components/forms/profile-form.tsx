@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, Mail, Save, UserRound } from "lucide-react";
+import { CheckCircle2, LoaderCircle, Mail, Save, UserRound } from "lucide-react";
 import { useForm } from "react-hook-form";
 
-import Button from "@/components/ui/button";
-import Input from "@/components/ui/input";
+import FormInput from "@/components/forms/form-input";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { extractApiError } from "@/lib/axios";
 import {
@@ -79,7 +79,7 @@ export default function ProfileForm({ user, onUpdated }: ProfileFormProps) {
       {formError && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           {formError}
         </div>
@@ -97,7 +97,7 @@ export default function ProfileForm({ user, onUpdated }: ProfileFormProps) {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input
+          <FormInput
             id="profile_name"
             label="Full Name"
             placeholder="Your full name"
@@ -108,7 +108,7 @@ export default function ProfileForm({ user, onUpdated }: ProfileFormProps) {
             {...register("name")}
           />
 
-          <Input
+          <FormInput
             id="profile_email"
             label="Email Address"
             type="email"
@@ -124,11 +124,14 @@ export default function ProfileForm({ user, onUpdated }: ProfileFormProps) {
         <div className="flex justify-end pt-2">
           <Button
             type="submit"
-            loading={isSubmitting}
-            disabled={!isDirty}
-            className="h-10 w-full sm:w-auto sm:px-4"
+            disabled={isSubmitting || !isDirty}
+            className="h-11 w-full rounded-xl sm:w-auto sm:px-6"
           >
-            <Save size={16} />
+            {isSubmitting ? (
+              <LoaderCircle size={16} className="animate-spin" />
+            ) : (
+              <Save size={16} />
+            )}
             <span>{isSubmitting ? "Saving..." : "Save Profile"}</span>
           </Button>
         </div>

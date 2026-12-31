@@ -1,68 +1,19 @@
-import { forwardRef, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import * as React from "react"
+import { Input as InputPrimitive } from "@base-ui/react/input"
+import { cn } from "cn"
 
-interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label: string;
-  error?: string;
-  leftIcon?: React.ReactNode;
+function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+  return (
+    <InputPrimitive
+      type={type}
+      data-slot="input"
+      className={cn(
+        "h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+        className
+      )}
+      {...props}
+    />
+  )
 }
 
-const Input = forwardRef<HTMLInputElement, InputProps>(
-  (
-    { label, error, leftIcon, type = "text", className = "", ...props },
-    ref,
-  ) => {
-    const [showPassword, setShowPassword] = useState(false);
-
-    const isPassword = type === "password";
-    const inputType = isPassword ? (showPassword ? "text" : "password") : type;
-
-    return (
-      <div className="w-full space-y-2">
-        <label
-          htmlFor={props.id}
-          className="block text-sm font-semibold text-[#252525]"
-        >
-          {label}
-        </label>
-
-        <div
-          className={`flex h-10 items-center gap-3 rounded-xl border bg-white px-4 transition-all
-                    ${
-                      error
-                        ? "border-red-400 focus-within:ring-2 focus-within:ring-red-100"
-                        : "border-gray-200 focus-within:border-[#EB6119] focus-within:ring-2 focus-within:ring-orange-100"
-                    }`}
-        >
-          {leftIcon && (
-            <span className="shrink-0 text-gray-400">{leftIcon}</span>
-          )}
-
-          <input
-            ref={ref}
-            type={inputType}
-            className={`min-w-0 flex-1 bg-transparent text-sm text-[#111111] outline-none placeholder:text-gray-400 ${className}`}
-            {...props}
-          />
-
-          {isPassword && (
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="text-gray-400 cursor-pointer transition hover:text-[#EB6119]"
-              aria-label={showPassword ? "Hide password" : "Show password"}
-            >
-              {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
-            </button>
-          )}
-        </div>
-
-        {error && <p className="text-xs text-red-500">{error}</p>}
-      </div>
-    );
-  },
-);
-
-Input.displayName = "Input";
-
-export default Input;
+export { Input }

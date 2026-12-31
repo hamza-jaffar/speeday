@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, LockKeyhole, Mail } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { ArrowRight, LoaderCircle, LockKeyhole, Mail } from "lucide-react";
+import { Controller, useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
-import Button from "@/components/ui/button";
-import Input from "@/components/ui/input";
+import FormInput from "@/components/forms/form-input";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { extractApiError } from "@/lib/axios";
 import { loginSchema, type LoginFormValues } from "@/schemas/auth.schema";
@@ -24,6 +26,7 @@ export default function LoginForm() {
 
   const {
     register,
+    control,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
@@ -65,48 +68,61 @@ export default function LoginForm() {
       {formError && (
         <div
           role="alert"
-          className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="mb-5 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           {formError}
         </div>
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-        <Input
+        <FormInput
           id="email"
           label="Email Address"
           type="email"
           placeholder="you@example.com"
-          leftIcon={<Mail size={19} />}
+          leftIcon={<Mail size={18} />}
           autoComplete="email"
           error={errors.email?.message}
           {...register("email")}
         />
 
-        <Input
+        <FormInput
           id="password"
           label="Password"
           type="password"
           placeholder="Enter your password"
-          leftIcon={<LockKeyhole size={19} />}
+          leftIcon={<LockKeyhole size={18} />}
           autoComplete="current-password"
           error={errors.password?.message}
           {...register("password")}
         />
 
         <div className="flex items-center justify-between gap-3 pt-0.5">
-          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#68645D]">
-            <input
-              type="checkbox"
-              className="h-4 w-4 rounded accent-brand-orange"
-              {...register("remember_me")}
+          <div className="flex items-center gap-2">
+            <Controller
+              name="remember_me"
+              control={control}
+              render={({ field }) => (
+                <Checkbox
+                  id="remember_me"
+                  checked={field.value}
+                  onCheckedChange={(checked) =>
+                    field.onChange(Boolean(checked))
+                  }
+                />
+              )}
             />
-            Remember me
-          </label>
+            <Label
+              htmlFor="remember_me"
+              className="cursor-pointer text-[13px] font-normal text-muted-foreground"
+            >
+              Remember me
+            </Label>
+          </div>
 
           <Link
             to="/forgot-password"
-            className="text-sm font-medium text-brand-orange transition hover:text-[#C94E11]"
+            className="text-[13px] font-bold text-primary transition hover:text-primary/80"
           >
             Forgot password?
           </Link>
@@ -114,9 +130,10 @@ export default function LoginForm() {
 
         <Button
           type="submit"
-          loading={isSubmitting}
-          className="mt-1 h-10 rounded-xl text-[15px] shadow-[0_12px_28px_rgba(235,97,25,.22)]"
+          disabled={isSubmitting}
+          className="mt-1 h-12 w-full rounded-xl text-[15px] font-semibold shadow-[0_12px_28px_rgba(235,97,25,.22)]"
         >
+          {isSubmitting && <LoaderCircle size={18} className="animate-spin" />}
           <span>{isSubmitting ? "Signing in..." : "Sign in"}</span>
           {!isSubmitting && <ArrowRight size={18} strokeWidth={2.2} />}
         </Button>

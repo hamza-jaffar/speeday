@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Building2,
   CheckCircle2,
+  LoaderCircle,
   LockKeyhole,
   Mail,
   MapPin,
@@ -14,8 +15,10 @@ import {
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
-import Button from "@/components/ui/button";
-import Input from "@/components/ui/input";
+import FormInput from "@/components/forms/form-input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/use-auth";
 import { extractApiError } from "@/lib/axios";
 import {
@@ -139,7 +142,7 @@ export default function RegisterForm({
       {formError && (
         <div
           role="alert"
-          className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="mb-5 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           {formError}
         </div>
@@ -168,7 +171,7 @@ export default function RegisterForm({
       >
         {isAccountStep ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Input
+            <FormInput
               id="name"
               label="Your name"
               placeholder="Full name"
@@ -178,7 +181,7 @@ export default function RegisterForm({
               autoComplete="name"
               {...register("name")}
             />
-            <Input
+            <FormInput
               id="email"
               label="Login email"
               type="email"
@@ -189,7 +192,7 @@ export default function RegisterForm({
               autoComplete="username"
               {...register("email")}
             />
-            <Input
+            <FormInput
               id="password"
               label="Password"
               type="password"
@@ -200,7 +203,7 @@ export default function RegisterForm({
               autoComplete="new-password"
               {...register("password")}
             />
-            <Input
+            <FormInput
               id="password_confirmation"
               label="Confirm password"
               type="password"
@@ -214,7 +217,7 @@ export default function RegisterForm({
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Input
+            <FormInput
               id="business_name"
               label="Business name"
               placeholder="Your business name"
@@ -224,7 +227,7 @@ export default function RegisterForm({
               autoComplete="organization"
               {...register("business_name")}
             />
-            <Input
+            <FormInput
               id="business_email"
               label="Business email"
               type="email"
@@ -235,7 +238,7 @@ export default function RegisterForm({
               autoComplete="email"
               {...register("business_email")}
             />
-            <Input
+            <FormInput
               id="business_phone"
               label="Business phone"
               type="tel"
@@ -246,7 +249,7 @@ export default function RegisterForm({
               autoComplete="tel"
               {...register("business_phone")}
             />
-            <Input
+            <FormInput
               id="city"
               label="City"
               placeholder="City"
@@ -257,28 +260,24 @@ export default function RegisterForm({
               {...register("city")}
             />
             <div className="space-y-2 sm:col-span-2">
-              <label
+              <Label
                 htmlFor="business_address"
-                className="block text-sm font-semibold text-[#252525]"
+                className="text-sm font-semibold text-foreground"
               >
                 Business address
-              </label>
-              <textarea
+              </Label>
+              <Textarea
                 id="business_address"
                 rows={2}
                 placeholder="Street address, building, suite..."
                 maxLength={500}
                 autoComplete="street-address"
                 aria-invalid={Boolean(errors.business_address)}
-                className={`min-h-19 w-full resize-y rounded-xl border bg-white px-4 py-3 text-sm text-[#111] outline-none transition placeholder:text-gray-400 focus:border-brand-orange focus:ring-2 focus:ring-orange-100 ${
-                  errors.business_address
-                    ? "border-red-400 focus:ring-red-100"
-                    : "border-gray-200"
-                }`}
+                className="min-h-20 rounded-xl bg-background/40 shadow-none"
                 {...register("business_address")}
               />
               {errors.business_address?.message && (
-                <p className="text-xs text-red-500">
+                <p className="text-xs text-destructive">
                   {errors.business_address.message}
                 </p>
               )}
@@ -288,23 +287,27 @@ export default function RegisterForm({
 
         <div className="mt-6 flex items-center gap-3">
           {!isAccountStep && (
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={() => {
                 onStepChange("account");
                 setFormError("");
               }}
-              className="flex h-12 items-center justify-center gap-2 rounded-xl border border-[#E5E0D9] px-4 text-sm font-semibold text-[#514C45] transition hover:bg-[#F8F6F2]"
+              className="h-12 rounded-xl px-4"
             >
               <ArrowLeft size={17} />
               Back
-            </button>
+            </Button>
           )}
           <Button
             type="submit"
-            loading={isSubmitting}
-            className="h-10 flex-1 rounded-xl text-sm shadow-[0_8px_20px_rgba(235,97,25,.18)]"
+            disabled={isSubmitting}
+            className="h-12 flex-1 rounded-xl text-sm font-semibold shadow-[0_8px_20px_rgba(235,97,25,.18)]"
           >
+            {isSubmitting && (
+              <LoaderCircle size={17} className="animate-spin" />
+            )}
             <span>{submitLabel}</span>
             {!isSubmitting && <ArrowRight size={17} />}
           </Button>
