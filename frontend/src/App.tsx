@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import GuestRoute from "@/components/routes/guest-route";
 import ProtectedRoute from "@/components/routes/protected-route";
+import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/auth-context";
 import MerchantLayout from "@/layouts/merchant-layout";
@@ -10,7 +11,12 @@ import PendingApprovalPage from "@/pages/auth/pending-approval";
 import RegisterPage from "@/pages/auth/register";
 import DashboardPage from "@/pages/dashboard/dashboard";
 import ProfilePage from "@/pages/profile/profile";
-import ShipmentsPlaceholderPage from "@/pages/shipments/shipments-placeholder";
+import BulkUploadPage from "@/pages/shipments/bulk-upload";
+import PickupRequestsPage from "@/pages/shipments/pickup-requests";
+import ShipmentCreatePage from "@/pages/shipments/shipment-create";
+import ShipmentDetailPage from "@/pages/shipments/shipment-detail";
+import ShipmentReturnsPage from "@/pages/shipments/shipment-returns";
+import ShipmentsListPage from "@/pages/shipments/shipments-list";
 
 export default function App() {
   return (
@@ -31,29 +37,27 @@ export default function App() {
               <Route element={<MerchantLayout />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
-                <Route
-                  path="/shipments"
-                  element={
-                    <ShipmentsPlaceholderPage
-                      title="All Shipments"
-                      description="Your merchant shipments list and tracking history will appear here."
-                    />
-                  }
-                />
+                <Route path="/shipments" element={<ShipmentsListPage />} />
                 <Route
                   path="/shipments/create"
-                  element={
-                    <ShipmentsPlaceholderPage
-                      title="Create Shipment"
-                      description="Book a new courier pickup and generate shipping labels here."
-                    />
-                  }
+                  element={<ShipmentCreatePage />}
                 />
+                <Route path="/shipments/bulk" element={<BulkUploadPage />} />
+                <Route
+                  path="/shipments/pickups"
+                  element={<PickupRequestsPage />}
+                />
+                <Route
+                  path="/shipments/returns"
+                  element={<ShipmentReturnsPage />}
+                />
+                <Route path="/shipments/:id" element={<ShipmentDetailPage />} />
               </Route>
             </Route>
 
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
+          <Toaster />
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

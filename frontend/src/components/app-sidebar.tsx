@@ -1,5 +1,5 @@
 import * as React from "react";
-import { LayoutDashboardIcon, PackageIcon, Settings2Icon } from "lucide-react";
+import { LayoutDashboardIcon, PackageIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import Logo from "@/components/logo";
@@ -34,6 +34,18 @@ const navMain: NavMainItem[] = [
       {
         title: "Create Shipment",
         url: "/shipments/create",
+      },
+      {
+        title: "Bulk Upload",
+        url: "/shipments/bulk",
+      },
+      {
+        title: "Pickup Requests",
+        url: "/shipments/pickups",
+      },
+      {
+        title: "Returns",
+        url: "/shipments/returns",
       },
     ],
   },

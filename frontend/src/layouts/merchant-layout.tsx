@@ -20,12 +20,17 @@ const routeTitles: Record<string, string> = {
   "/profile": "Profile & Merchant",
   "/shipments": "All Shipments",
   "/shipments/create": "Create Shipment",
+  "/shipments/bulk": "Bulk Upload",
+  "/shipments/pickups": "Pickup Requests",
+  "/shipments/returns": "Shipment Returns",
 };
 
 export default function MerchantLayout() {
   const { pathname } = useLocation();
   const { merchant } = useAuth();
-  const pageTitle = routeTitles[pathname] ?? "Merchant Portal";
+  const pageTitle =
+    routeTitles[pathname] ??
+    (pathname.startsWith("/shipments/") ? "Shipment Details" : "Merchant Portal");
 
   return (
     <SidebarProvider>
