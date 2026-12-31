@@ -1,5 +1,10 @@
 import * as React from "react";
-import { HistoryIcon, LayoutDashboardIcon, PackageIcon } from "lucide-react";
+import {
+  HistoryIcon,
+  LayoutDashboardIcon,
+  PackageIcon,
+  WalletIcon,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 
 import Logo from "@/components/logo";
@@ -46,6 +51,33 @@ const navMain: NavMainItem[] = [
       {
         title: "Returns",
         url: "/shipments/returns",
+      },
+    ],
+  },
+  {
+    title: "Finance",
+    url: "/finance",
+    icon: <WalletIcon />,
+    items: [
+      {
+        title: "Overview",
+        url: "/finance",
+      },
+      {
+        title: "COD Collections",
+        url: "/finance/cod-collections",
+      },
+      {
+        title: "Settlements",
+        url: "/finance/settlements",
+      },
+      {
+        title: "Transactions & Ledger",
+        url: "/finance/transactions",
+      },
+      {
+        title: "Bank Accounts",
+        url: "/finance/bank-accounts",
       },
     ],
   },

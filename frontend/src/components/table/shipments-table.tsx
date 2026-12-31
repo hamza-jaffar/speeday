@@ -72,7 +72,7 @@ export function ShipmentsTable({
           return (
             <div>
               <Link
-                to={`/shipments/${s.id}`}
+                to={`/shipments/${s.tracking_number}`}
                 className="font-semibold text-primary hover:underline"
               >
                 {s.tracking_number}
@@ -174,7 +174,7 @@ export function ShipmentsTable({
                 type="button"
                 size="sm"
                 variant="ghost"
-                onClick={() => navigate(`/shipments/${s.id}`)}
+                onClick={() => navigate(`/shipments/${s.tracking_number}`)}
                 title="View Details"
                 className="rounded-md"
               >

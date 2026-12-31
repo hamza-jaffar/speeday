@@ -146,6 +146,7 @@ export interface BulkUploadRow {
   status: "pending" | "valid" | "invalid" | "processed" | "failed";
   error_message: string | null;
   shipment_id: number | null;
+  tracking_number?: string | null;
   created_at: string;
 }
 

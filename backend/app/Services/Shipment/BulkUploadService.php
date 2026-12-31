@@ -63,8 +63,12 @@ class BulkUploadService
         }
 
         $rows = $this->db->fetchAll(
-            'SELECT * FROM bulk_upload_rows WHERE bulk_upload_id = ? ORDER BY row_number ASC',
-            [$uploadId]
+            'SELECT bur.*, s.tracking_number
+             FROM bulk_upload_rows bur
+             LEFT JOIN shipments s ON s.id = bur.shipment_id AND s.merchant_id = ?
+             WHERE bur.bulk_upload_id = ?
+             ORDER BY bur.row_number ASC',
+            [$merchantId, $uploadId]
         );
 
         $formattedRows = array_map(static function (array $row): array {
@@ -77,6 +81,7 @@ class BulkUploadService
                 'status' => $row['status'],
                 'error_message' => $row['error_message'],
                 'shipment_id' => $row['shipment_id'] !== null ? (int) $row['shipment_id'] : null,
+                'tracking_number' => $row['tracking_number'] ?? null,
                 'created_at' => $row['created_at'],
             ];
         }, $rows);

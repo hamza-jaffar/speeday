@@ -11,6 +11,12 @@ import PendingApprovalPage from "@/pages/auth/pending-approval";
 import RegisterPage from "@/pages/auth/register";
 import AuditLogsPage from "@/pages/audit/audit-logs";
 import DashboardPage from "@/pages/dashboard/dashboard";
+import BankAccountsPage from "@/pages/finance/bank-accounts";
+import CodCollectionsPage from "@/pages/finance/cod-collections";
+import FinanceOverviewPage from "@/pages/finance/finance-overview";
+import SettlementDetailPage from "@/pages/finance/settlement-detail";
+import SettlementsPage from "@/pages/finance/settlements";
+import TransactionsPage from "@/pages/finance/transactions";
 import ProfilePage from "@/pages/profile/profile";
 import BulkUploadPage from "@/pages/shipments/bulk-upload";
 import PickupRequestsPage from "@/pages/shipments/pickup-requests";
@@ -52,7 +58,31 @@ export default function App() {
                   path="/shipments/returns"
                   element={<ShipmentReturnsPage />}
                 />
-                <Route path="/shipments/:id" element={<ShipmentDetailPage />} />
+                <Route
+                  path="/shipments/:trackingNumber"
+                  element={<ShipmentDetailPage />}
+                />
+                <Route path="/finance" element={<FinanceOverviewPage />} />
+                <Route
+                  path="/finance/cod-collections"
+                  element={<CodCollectionsPage />}
+                />
+                <Route
+                  path="/finance/settlements"
+                  element={<SettlementsPage />}
+                />
+                <Route
+                  path="/finance/settlements/:reference"
+                  element={<SettlementDetailPage />}
+                />
+                <Route
+                  path="/finance/transactions"
+                  element={<TransactionsPage />}
+                />
+                <Route
+                  path="/finance/bank-accounts"
+                  element={<BankAccountsPage />}
+                />
                 <Route path="/audit-logs" element={<AuditLogsPage />} />
               </Route>
             </Route>

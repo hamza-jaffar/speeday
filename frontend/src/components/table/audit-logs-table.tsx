@@ -20,6 +20,7 @@ const MODULE_STYLES: Record<string, string> = {
   pickup: "bg-purple-50 text-purple-700 border-purple-200",
   return: "bg-orange-50 text-orange-700 border-orange-200",
   bulk_upload: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  finance: "bg-violet-50 text-violet-700 border-violet-200",
 };
 
 export function AuditLogsTable({ logs, loading, onView }: AuditLogsTableProps) {

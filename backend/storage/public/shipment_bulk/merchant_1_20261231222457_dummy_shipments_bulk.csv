@@ -1,0 +1,6 @@
+order_reference,sender_name,sender_phone,pickup_address,pickup_city,receiver_name,receiver_phone,receiver_alternate_phone,delivery_address,delivery_city,delivery_instructions,parcel_description,quantity,weight,length,width,height,declared_value,payment_type,cod_amount,status
+ORD-1001,Speeday Test Store,03001234567,"Plot 12, Industrial Area, Gulberg III",Lahore,Ali Khan,03219876543,03331112233,"House 45, Block B, Gulshan-e-Iqbal",Karachi,Call before delivery,Wireless Headphones,1,0.8,20,15,10,4500,cod,4500,booked
+ORD-1002,Speeday Test Store,03001234567,"Plot 12, Industrial Area, Gulberg III",Lahore,Sara Ahmed,03015556677,,"Flat 4, Street 9, F-10/2",Islamabad,Leave at reception if unavailable,Cotton Kurta Set,2,1.5,30,25,12,3200,cod,3200,booked
+ORD-1003,Speeday Test Store,03001234567,"Plot 12, Industrial Area, Gulberg III",Lahore,Usman Tariq,03457778899,,"Shop 18, Saddar Bazaar",Rawalpindi,Fragile item handle with care,Ceramic Mug Pack,4,2.2,25,20,18,2800,prepaid,0,pending
+ORD-1004,,,,,Bilal Raza,03124445566,,"House 7, Model Town",Multan,,Leather Wallet,1,0.5,,,,1800,cod,1800,booked
+ORD-1005,,,,,Ayesha Malik,03349990011,,"12-C, University Road",Peshawar,Evening delivery preferred,Skincare Gift Box,1,1.2,18,14,8,5500,cod,5500,booked

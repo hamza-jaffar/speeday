@@ -124,7 +124,7 @@ export function DashboardActivity({
               {shipments.map((shipment) => (
                 <Link
                   key={shipment.id}
-                  to={`/shipments/${shipment.id}`}
+                  to={`/shipments/${shipment.tracking_number}`}
                   className="-mx-2 flex items-start justify-between gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-muted/40"
                 >
                   <div className="min-w-0 flex-1">
@@ -193,7 +193,7 @@ export function DashboardActivity({
               {trackingUpdates.map((event, idx) => (
                 <Link
                   key={event.id}
-                  to={`/shipments/${event.shipment_id}`}
+                  to={`/shipments/${event.tracking_number}`}
                   className="group relative -mx-2 flex gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted/40"
                 >
                   <div className="relative flex flex-col items-center">

@@ -54,6 +54,16 @@ export const shipmentService = {
     return data.data;
   },
 
+  async getByTrackingNumber(
+    trackingNumber: string,
+  ): Promise<ShipmentDetailResponse> {
+    const { data } = await apiClient.get<ApiResponse<ShipmentDetailResponse>>(
+      "/shipments/show",
+      { params: { tracking_number: trackingNumber } },
+    );
+    return data.data;
+  },
+
   async calculateCharges(
     payload: Partial<ShipmentPayload>,
   ): Promise<ShipmentCharges> {

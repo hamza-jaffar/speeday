@@ -23,6 +23,11 @@ const routeTitles: Record<string, string> = {
   "/shipments/bulk": "Bulk Upload",
   "/shipments/pickups": "Pickup Requests",
   "/shipments/returns": "Shipment Returns",
+  "/finance": "Finance Overview",
+  "/finance/cod-collections": "COD Collections",
+  "/finance/settlements": "Settlements",
+  "/finance/transactions": "Transactions & Ledger",
+  "/finance/bank-accounts": "Bank Accounts",
   "/audit-logs": "Audit Logs",
 };
 
@@ -33,7 +38,9 @@ export default function MerchantLayout() {
     routeTitles[pathname] ??
     (pathname.startsWith("/shipments/")
       ? "Shipment Details"
-      : "Merchant Portal");
+      : pathname.startsWith("/finance/settlements/")
+        ? "Settlement Details"
+        : "Merchant Portal");
 
   return (
     <SidebarProvider>

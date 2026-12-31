@@ -45,7 +45,7 @@ class RegistrationService
         try {
             $pdo->beginTransaction();
 
-            $merchantCode = 'SPEEDAY-' . strtoupper(bin2hex(random_bytes(8)));
+            $merchantCode = 'SPEEDAY-' . strtoupper(bin2hex(random_bytes(4)));
 
             // Create insert merchant statement
             $statement = $pdo->prepare(

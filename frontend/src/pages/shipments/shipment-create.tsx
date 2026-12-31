@@ -29,7 +29,9 @@ export default function ShipmentCreatePage() {
       </div>
 
       <ShipmentForm
-        onSuccess={(shipment) => navigate(`/shipments/${shipment.id}`)}
+        onSuccess={(shipment) =>
+          navigate(`/shipments/${shipment.tracking_number}`)
+        }
         onCancel={() => navigate("/shipments")}
       />
     </div>

@@ -149,20 +149,36 @@ class ShipmentService
 
     public function getById(int $merchantId, int $shipmentId): ?array
     {
-        $pdo = $this->db->pdo();
-
-        $stmt = $pdo->prepare(
-            'SELECT * FROM shipments WHERE id = :id AND merchant_id = :merchant_id LIMIT 1'
+        $record = $this->db->fetchOne(
+            'SELECT * FROM shipments WHERE id = ? AND merchant_id = ? LIMIT 1',
+            [$shipmentId, $merchantId]
         );
-        $stmt->execute([
-            'id' => $shipmentId,
-            'merchant_id' => $merchantId,
-        ]);
 
-        $record = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!$record) {
+        if ($record === null) {
             return null;
         }
+
+        return $this->loadShipmentDetail($merchantId, $record);
+    }
+
+    public function getByTrackingNumber(int $merchantId, string $trackingNumber): ?array
+    {
+        $record = $this->db->fetchOne(
+            'SELECT * FROM shipments WHERE tracking_number = ? AND merchant_id = ? LIMIT 1',
+            [trim($trackingNumber), $merchantId]
+        );
+
+        if ($record === null) {
+            return null;
+        }
+
+        return $this->loadShipmentDetail($merchantId, $record);
+    }
+
+    private function loadShipmentDetail(int $merchantId, array $record): array
+    {
+        $pdo = $this->db->pdo();
+        $shipmentId = (int) $record['id'];
 
         $eventsStmt = $pdo->prepare(
             'SELECT * FROM shipment_events WHERE shipment_id = :shipment_id AND merchant_id = :merchant_id ORDER BY event_time DESC, id DESC'

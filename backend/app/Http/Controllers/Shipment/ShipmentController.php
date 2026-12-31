@@ -59,12 +59,17 @@ class ShipmentController
             Response::unauthorized('Unauthenticated.');
         }
 
+        $trackingNumber = trim((string) Request::query('tracking_number', ''));
         $id = (int) Request::query('id', 0);
-        if ($id <= 0) {
-            Response::error('Valid shipment ID is required.', 422);
+
+        if ($trackingNumber !== '') {
+            $detail = $this->shipmentService->getByTrackingNumber((int) $merchant['id'], $trackingNumber);
+        } elseif ($id > 0) {
+            $detail = $this->shipmentService->getById((int) $merchant['id'], $id);
+        } else {
+            Response::error('Valid shipment tracking number or ID is required.', 422);
         }
 
-        $detail = $this->shipmentService->getById((int) $merchant['id'], $id);
         if ($detail === null) {
             Response::notFound('Shipment not found.');
         }

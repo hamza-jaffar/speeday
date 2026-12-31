@@ -33,9 +33,9 @@ import type { ShipmentDetailResponse } from "@/types/shipment";
 import Heading from "@/components/ui/heading";
 
 export default function ShipmentDetailPage() {
-  const { id } = useParams();
+  const { trackingNumber } = useParams<{ trackingNumber: string }>();
   const navigate = useNavigate();
-  const shipmentId = Number(id);
+  const normalizedTracking = trackingNumber?.trim() ?? "";
 
   const [detail, setDetail] = useState<ShipmentDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -47,15 +47,16 @@ export default function ShipmentDetailPage() {
   );
 
   const loadDetail = useCallback(async () => {
-    if (!shipmentId) {
-      setError("Invalid shipment ID.");
+    if (!normalizedTracking) {
+      setError("Invalid shipment tracking number.");
       setLoading(false);
       return;
     }
     setLoading(true);
     setError("");
     try {
-      const res = await shipmentService.getById(shipmentId);
+      const res =
+        await shipmentService.getByTrackingNumber(normalizedTracking);
       setDetail(res);
     } catch (err) {
       setError(
@@ -64,13 +65,13 @@ export default function ShipmentDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [shipmentId]);
+  }, [normalizedTracking]);
 
   useEffect(() => {
-    if (!shipmentId) return;
+    if (!normalizedTracking) return;
     let active = true;
     shipmentService
-      .getById(shipmentId)
+      .getByTrackingNumber(normalizedTracking)
       .then((res) => {
         if (!active) return;
         setDetail(res);
@@ -88,7 +89,7 @@ export default function ShipmentDetailPage() {
     return () => {
       active = false;
     };
-  }, [shipmentId]);
+  }, [normalizedTracking]);
 
   const handleBook = async () => {
     if (!detail) return;

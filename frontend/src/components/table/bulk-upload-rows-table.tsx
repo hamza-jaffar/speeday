@@ -70,13 +70,14 @@ export function BulkUploadRowsTable({ rows }: { rows: BulkUploadRow[] }) {
         cell: ({ row }) => {
           const r = row.original;
           if (r.shipment_id) {
+            const target = r.tracking_number ?? String(r.shipment_id);
             return (
               <Link
-                to={`/shipments/${r.shipment_id}`}
+                to={`/shipments/${target}`}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
               >
                 <CheckCircle2 size={14} />
-                <span>View Shipment #{r.shipment_id}</span>
+                <span>{r.tracking_number ?? `View Shipment #${r.shipment_id}`}</span>
               </Link>
             );
           }
