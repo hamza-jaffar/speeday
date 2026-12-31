@@ -9,6 +9,7 @@ import MerchantLayout from "@/layouts/merchant-layout";
 import LoginPage from "@/pages/auth/login";
 import PendingApprovalPage from "@/pages/auth/pending-approval";
 import RegisterPage from "@/pages/auth/register";
+import AuditLogsPage from "@/pages/audit/audit-logs";
 import DashboardPage from "@/pages/dashboard/dashboard";
 import ProfilePage from "@/pages/profile/profile";
 import BulkUploadPage from "@/pages/shipments/bulk-upload";
@@ -52,6 +53,7 @@ export default function App() {
                   element={<ShipmentReturnsPage />}
                 />
                 <Route path="/shipments/:id" element={<ShipmentDetailPage />} />
+                <Route path="/audit-logs" element={<AuditLogsPage />} />
               </Route>
             </Route>
 

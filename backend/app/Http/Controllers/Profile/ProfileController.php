@@ -10,6 +10,7 @@ use Core\Response;
 use Database;
 use DomainException;
 use JsonException;
+use Service\Audit\AuditLogService;
 use Service\Profile\ProfileService;
 use Validators\ProfileValidator;
 
@@ -17,11 +18,13 @@ class ProfileController
 {
     private ProfileValidator $validator;
     private ProfileService $profileService;
+    private AuditLogService $auditService;
 
     public function __construct(Database $db)
     {
         $this->validator = new ProfileValidator();
         $this->profileService = new ProfileService($db);
+        $this->auditService = new AuditLogService($db);
     }
 
     public function show(): never
@@ -70,9 +73,24 @@ class ProfileController
         }
 
         try {
+            $merchant = RequestContext::merchant();
+            $before = $merchant !== null
+                ? ($this->profileService->getProfile((int) $user['id'], (int) $merchant['id'])['user'] ?? null)
+                : null;
+
             $updatedUser = $this->profileService->updateProfile(
                 (int) $user['id'],
                 $data
+            );
+
+            $this->auditService->log(
+                action: 'profile_updated',
+                module: 'profile',
+                description: 'User profile updated: ' . $updatedUser['email'],
+                entityType: 'user',
+                entityId: (int) $updatedUser['id'],
+                oldValues: $before,
+                newValues: $updatedUser
             );
 
             Response::success(
@@ -109,9 +127,24 @@ class ProfileController
         }
 
         try {
+            $user = RequestContext::user();
+            $before = $user !== null
+                ? ($this->profileService->getProfile((int) $user['id'], (int) $merchant['id'])['merchant'] ?? null)
+                : null;
+
             $updatedMerchant = $this->profileService->updateMerchant(
                 (int) $merchant['id'],
                 $data
+            );
+
+            $this->auditService->log(
+                action: 'merchant_updated',
+                module: 'profile',
+                description: 'Merchant profile updated: ' . $updatedMerchant['business_name'],
+                entityType: 'merchant',
+                entityId: (int) $updatedMerchant['id'],
+                oldValues: $before,
+                newValues: $updatedMerchant
             );
 
             Response::success(

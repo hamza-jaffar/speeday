@@ -273,7 +273,7 @@ export default function RegisterForm({
                 maxLength={500}
                 autoComplete="street-address"
                 aria-invalid={Boolean(errors.business_address)}
-                className="min-h-20 rounded-xl bg-background/40 shadow-none"
+                className="min-h-20 rounded-md bg-background/40 shadow-none"
                 {...register("business_address")}
               />
               {errors.business_address?.message && (

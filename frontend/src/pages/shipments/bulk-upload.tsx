@@ -190,7 +190,7 @@ export default function BulkUploadPage() {
               type="file"
               accept=".csv,text/csv"
               onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-              className="block w-full flex-1 cursor-pointer rounded-xl border border-dashed border-input bg-background/40 px-4 py-2.5 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary-foreground"
+              className="block w-full flex-1 cursor-pointer rounded-md border border-dashed border-input bg-background/40 px-4 py-2.5 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary-foreground"
             />
             <Button
               type="submit"

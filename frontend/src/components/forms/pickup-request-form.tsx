@@ -218,7 +218,7 @@ export default function PickupRequestForm({
               <Textarea
                 id="pickup_address"
                 rows={2}
-                className="rounded-xl bg-background/40 shadow-none"
+                className="rounded-md bg-background/40 shadow-none"
                 {...register("pickup_address")}
               />
               {errors.pickup_address && (

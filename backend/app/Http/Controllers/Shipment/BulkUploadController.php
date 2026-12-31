@@ -10,6 +10,7 @@ use Core\Response;
 use Database;
 use DomainException;
 use JsonException;
+use Service\Audit\AuditLogService;
 use Service\Profile\ProfileService;
 use Service\Shipment\BulkUploadService;
 use Service\Shipment\ShipmentService;
@@ -19,11 +20,13 @@ class BulkUploadController
 {
     private BulkUploadService $bulkService;
     private ProfileService $profileService;
+    private AuditLogService $auditService;
 
     public function __construct(Database $db)
     {
         $this->bulkService = new BulkUploadService($db, new ShipmentService($db));
         $this->profileService = new ProfileService($db);
+        $this->auditService = new AuditLogService($db);
     }
 
     public function index(): never
@@ -143,6 +146,16 @@ class BulkUploadController
                 $defaults
             );
 
+            $upload = $result['upload'] ?? [];
+            $this->auditService->log(
+                action: 'bulk_uploaded',
+                module: 'bulk_upload',
+                description: "Uploaded bulk file {$upload['file_name']} ({$upload['successful_rows']} valid, {$upload['failed_rows']} invalid)",
+                entityType: 'bulk_upload',
+                entityId: isset($upload['id']) ? (int) $upload['id'] : null,
+                newValues: $upload
+            );
+
             Response::success(
                 data: $result,
                 message: 'Bulk file uploaded and validated successfully.',
@@ -176,10 +189,22 @@ class BulkUploadController
         }
 
         try {
+            $before = $this->bulkService->getById((int) $merchant['id'], $id)['upload'] ?? null;
             $result = $this->bulkService->processBatch(
                 (int) $merchant['id'],
                 (int) $user['id'],
                 $id
+            );
+
+            $upload = $result['upload'] ?? [];
+            $this->auditService->log(
+                action: 'bulk_processed',
+                module: 'bulk_upload',
+                description: "Processed bulk batch #{$id} ({$upload['successful_rows']} imported, {$upload['failed_rows']} failed)",
+                entityType: 'bulk_upload',
+                entityId: $id,
+                oldValues: $before,
+                newValues: $upload
             );
 
             Response::success(

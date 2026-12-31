@@ -10,6 +10,7 @@ use Core\Response;
 use Database;
 use DomainException;
 use JsonException;
+use Service\Audit\AuditLogService;
 use Service\Shipment\PickupRequestService;
 use Service\Shipment\ShipmentService;
 use Throwable;
@@ -18,10 +19,12 @@ use Validators\Shipment\ShipmentValidator;
 class PickupRequestController
 {
     private PickupRequestService $pickupService;
+    private AuditLogService $auditService;
 
     public function __construct(Database $db)
     {
         $this->pickupService = new PickupRequestService($db, new ShipmentService($db));
+        $this->auditService = new AuditLogService($db);
     }
 
     public function index(): never
@@ -69,6 +72,15 @@ class PickupRequestController
                 $data
             );
 
+            $this->auditService->log(
+                action: 'pickup_requested',
+                module: 'pickup',
+                description: "Created pickup request {$pickup['pickup_reference']} for " . count($data['shipment_ids'] ?? []) . ' shipment(s)',
+                entityType: 'pickup_request',
+                entityId: (int) $pickup['id'],
+                newValues: array_merge($pickup, ['shipment_ids' => $data['shipment_ids'] ?? []])
+            );
+
             Response::success(
                 data: ['pickup' => $pickup],
                 message: 'Pickup request created successfully.',
@@ -101,6 +113,16 @@ class PickupRequestController
 
         try {
             $pickup = $this->pickupService->cancel((int) $merchant['id'], $id);
+
+            $this->auditService->log(
+                action: 'pickup_cancelled',
+                module: 'pickup',
+                description: "Cancelled pickup request {$pickup['pickup_reference']}",
+                entityType: 'pickup_request',
+                entityId: (int) $pickup['id'],
+                oldValues: ['status' => 'pending'],
+                newValues: $pickup
+            );
 
             Response::success(
                 data: ['pickup' => $pickup],

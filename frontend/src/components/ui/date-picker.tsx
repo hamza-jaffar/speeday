@@ -40,7 +40,7 @@ export function DatePicker({
         type="button"
         disabled={disabled}
         className={cn(
-          "flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-input bg-background/40 px-3 text-left text-sm outline-none transition focus:border-primary disabled:cursor-not-allowed disabled:opacity-50",
+          "flex h-11 w-full items-center justify-between gap-2 rounded-md border border-input bg-background/40 px-3 text-left text-sm outline-none transition focus:border-primary disabled:cursor-not-allowed disabled:opacity-50",
           !selectedDate && "text-muted-foreground",
           className,
         )}

@@ -281,7 +281,7 @@ export default function ShipmentForm({
                 <Textarea
                   id="pickup_address"
                   rows={2}
-                  className="rounded-xl bg-background/40 shadow-none"
+                  className="rounded-md bg-background/40 shadow-none"
                   {...register("pickup_address")}
                 />
                 {errors.pickup_address && (
@@ -350,7 +350,7 @@ export default function ShipmentForm({
                   id="delivery_address"
                   rows={2}
                   placeholder="House 45, Block B, Gulshan-e-Iqbal"
-                  className="rounded-xl bg-background/40 shadow-none"
+                  className="rounded-md bg-background/40 shadow-none"
                   {...register("delivery_address")}
                 />
                 {errors.delivery_address && (
@@ -370,7 +370,7 @@ export default function ShipmentForm({
                   id="delivery_instructions"
                   rows={2}
                   placeholder="Call before delivery, fragile item..."
-                  className="rounded-xl bg-background/40 shadow-none"
+                  className="rounded-md bg-background/40 shadow-none"
                   {...register("delivery_instructions")}
                 />
                 {errors.delivery_instructions && (

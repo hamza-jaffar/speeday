@@ -154,7 +154,7 @@ export default function ShipmentReturnForm({
                 <PopoverTrigger
                   type="button"
                   className={cn(
-                    "flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-input bg-background/40 px-3 text-left text-sm outline-none transition focus:border-primary",
+                    "flex h-11 w-full items-center justify-between gap-2 rounded-md border border-input bg-background/40 px-3 text-left text-sm outline-none transition focus:border-primary",
                     !selectedShipment && "text-muted-foreground",
                   )}
                 >
@@ -178,7 +178,7 @@ export default function ShipmentReturnForm({
                       value={shipmentSearch}
                       onChange={(e) => setShipmentSearch(e.target.value)}
                       placeholder="Search tracking #, receiver, city..."
-                      className="h-9 rounded-lg bg-background/60 pl-8 text-xs shadow-none"
+                      className="h-9 rounded-md bg-background/60 pl-8 text-xs shadow-none"
                     />
                   </div>
                   <div className="max-h-56 space-y-0.5 overflow-y-auto">
@@ -200,7 +200,7 @@ export default function ShipmentReturnForm({
                               setShipmentDropdownOpen(false);
                             }}
                             className={cn(
-                              "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition hover:bg-accent hover:text-accent-foreground",
+                              "flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-xs transition hover:bg-accent hover:text-accent-foreground",
                               isSelected && "bg-accent/70 font-semibold",
                             )}
                           >
@@ -272,7 +272,7 @@ export default function ShipmentReturnForm({
               id="reason"
               rows={2}
               placeholder="Customer refused parcel / order cancelled by buyer..."
-              className="rounded-xl bg-background/40 shadow-none"
+              className="rounded-md bg-background/40 shadow-none"
               {...register("reason")}
             />
             {errors.reason && (

@@ -23,6 +23,7 @@ const routeTitles: Record<string, string> = {
   "/shipments/bulk": "Bulk Upload",
   "/shipments/pickups": "Pickup Requests",
   "/shipments/returns": "Shipment Returns",
+  "/audit-logs": "Audit Logs",
 };
 
 export default function MerchantLayout() {

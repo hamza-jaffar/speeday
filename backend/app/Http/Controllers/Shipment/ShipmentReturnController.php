@@ -10,6 +10,7 @@ use Core\Response;
 use Database;
 use DomainException;
 use JsonException;
+use Service\Audit\AuditLogService;
 use Service\Shipment\ShipmentReturnService;
 use Service\Shipment\ShipmentService;
 use Throwable;
@@ -18,10 +19,12 @@ use Validators\Shipment\ShipmentValidator;
 class ShipmentReturnController
 {
     private ShipmentReturnService $returnService;
+    private AuditLogService $auditService;
 
     public function __construct(Database $db)
     {
         $this->returnService = new ShipmentReturnService($db, new ShipmentService($db));
+        $this->auditService = new AuditLogService($db);
     }
 
     public function index(): never
@@ -69,6 +72,15 @@ class ShipmentReturnController
                 $data
             );
 
+            $this->auditService->log(
+                action: 'return_requested',
+                module: 'return',
+                description: "Requested {$returnRecord['return_type']} return {$returnRecord['return_reference']} for shipment #{$returnRecord['shipment_id']}",
+                entityType: 'shipment_return',
+                entityId: (int) $returnRecord['id'],
+                newValues: $returnRecord
+            );
+
             Response::success(
                 data: ['return' => $returnRecord],
                 message: 'Return request submitted successfully.',
@@ -101,6 +113,16 @@ class ShipmentReturnController
 
         try {
             $returnRecord = $this->returnService->cancel((int) $merchant['id'], $id);
+
+            $this->auditService->log(
+                action: 'return_cancelled',
+                module: 'return',
+                description: "Cancelled return request {$returnRecord['return_reference']}",
+                entityType: 'shipment_return',
+                entityId: (int) $returnRecord['id'],
+                oldValues: ['status' => 'requested'],
+                newValues: $returnRecord
+            );
 
             Response::success(
                 data: ['return' => $returnRecord],

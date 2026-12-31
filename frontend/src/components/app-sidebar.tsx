@@ -1,5 +1,5 @@
 import * as React from "react";
-import { LayoutDashboardIcon, PackageIcon } from "lucide-react";
+import { HistoryIcon, LayoutDashboardIcon, PackageIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import Logo from "@/components/logo";
@@ -48,6 +48,11 @@ const navMain: NavMainItem[] = [
         url: "/shipments/returns",
       },
     ],
+  },
+  {
+    title: "Audit Logs",
+    url: "/audit-logs",
+    icon: <HistoryIcon />,
   },
 ];
 

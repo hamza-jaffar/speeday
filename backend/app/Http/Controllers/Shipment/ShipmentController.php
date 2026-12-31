@@ -10,6 +10,7 @@ use Core\Response;
 use Database;
 use DomainException;
 use JsonException;
+use Service\Audit\AuditLogService;
 use Service\Shipment\ShipmentService;
 use Throwable;
 use Validators\Shipment\ShipmentValidator;
@@ -17,10 +18,12 @@ use Validators\Shipment\ShipmentValidator;
 class ShipmentController
 {
     private ShipmentService $shipmentService;
+    private AuditLogService $auditService;
 
     public function __construct(Database $db)
     {
         $this->shipmentService = new ShipmentService($db);
+        $this->auditService = new AuditLogService($db);
     }
 
     public function index(): never
@@ -121,6 +124,15 @@ class ShipmentController
                 $data
             );
 
+            $this->auditService->log(
+                action: 'shipment_created',
+                module: 'shipment',
+                description: "Created shipment {$shipment['tracking_number']} ({$shipment['status']})",
+                entityType: 'shipment',
+                entityId: (int) $shipment['id'],
+                newValues: $shipment
+            );
+
             Response::success(
                 data: ['shipment' => $shipment],
                 message: 'Shipment created successfully.',
@@ -160,10 +172,22 @@ class ShipmentController
         }
 
         try {
+            $before = $this->shipmentService->getById((int) $merchant['id'], $id)['shipment'] ?? null;
+
             $shipment = $this->shipmentService->update(
                 (int) $merchant['id'],
                 $id,
                 $data
+            );
+
+            $this->auditService->log(
+                action: 'shipment_updated',
+                module: 'shipment',
+                description: "Updated shipment {$shipment['tracking_number']}",
+                entityType: 'shipment',
+                entityId: (int) $shipment['id'],
+                oldValues: $before,
+                newValues: $shipment
             );
 
             Response::success(
@@ -196,7 +220,18 @@ class ShipmentController
         }
 
         try {
+            $before = $this->shipmentService->getById((int) $merchant['id'], $id)['shipment'] ?? null;
             $shipment = $this->shipmentService->book((int) $merchant['id'], $id);
+
+            $this->auditService->log(
+                action: 'shipment_booked',
+                module: 'shipment',
+                description: "Booked shipment {$shipment['tracking_number']}",
+                entityType: 'shipment',
+                entityId: (int) $shipment['id'],
+                oldValues: $before,
+                newValues: $shipment
+            );
 
             Response::success(
                 data: ['shipment' => $shipment],
@@ -230,7 +265,18 @@ class ShipmentController
         $reason = isset($data['reason']) ? (string) $data['reason'] : null;
 
         try {
+            $before = $this->shipmentService->getById((int) $merchant['id'], $id)['shipment'] ?? null;
             $shipment = $this->shipmentService->cancel((int) $merchant['id'], $id, $reason);
+
+            $this->auditService->log(
+                action: 'shipment_cancelled',
+                module: 'shipment',
+                description: "Cancelled shipment {$shipment['tracking_number']}" . ($reason ? " (Reason: {$reason})" : ''),
+                entityType: 'shipment',
+                entityId: (int) $shipment['id'],
+                oldValues: $before,
+                newValues: $shipment + ($reason ? ['cancel_reason' => $reason] : [])
+            );
 
             Response::success(
                 data: ['shipment' => $shipment],
@@ -260,7 +306,17 @@ class ShipmentController
         }
 
         try {
+            $before = $this->shipmentService->getById((int) $merchant['id'], $id)['shipment'] ?? null;
             $this->shipmentService->delete((int) $merchant['id'], $id);
+
+            $this->auditService->log(
+                action: 'shipment_deleted',
+                module: 'shipment',
+                description: 'Deleted shipment ' . ($before['tracking_number'] ?? "#{$id}"),
+                entityType: 'shipment',
+                entityId: $id,
+                oldValues: $before
+            );
 
             Response::success(
                 message: 'Shipment deleted successfully.'

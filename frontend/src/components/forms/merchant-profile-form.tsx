@@ -194,7 +194,7 @@ export default function MerchantProfileForm({
               maxLength={500}
               autoComplete="street-address"
               aria-invalid={Boolean(errors.business_address)}
-              className="min-h-22 rounded-xl bg-background/40 shadow-none"
+              className="min-h-22 rounded-md bg-background/40 shadow-none"
               {...register("business_address")}
             />
             {errors.business_address?.message && (
