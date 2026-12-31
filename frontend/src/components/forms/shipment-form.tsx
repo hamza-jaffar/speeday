@@ -9,6 +9,7 @@ import {
   Truck,
   UserRound,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
 import FormInput from "@/components/forms/form-input";
@@ -36,6 +37,7 @@ import {
 } from "@/schemas/shipment.schema";
 import { profileService } from "@/services/profile.service";
 import { shipmentService } from "@/services/shipment.service";
+import type { PickupAddress } from "@/types/profile";
 import type { Shipment, ShipmentCharges } from "@/types/shipment";
 
 interface ShipmentFormProps {
@@ -51,6 +53,9 @@ export default function ShipmentForm({
 }: ShipmentFormProps) {
   const isEditing = Boolean(initialShipment);
   const [serverError, setServerError] = useState("");
+  const [pickupAddresses, setPickupAddresses] = useState<PickupAddress[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState<string>("");
+  const [manualPickup, setManualPickup] = useState(false);
   const [charges, setCharges] = useState<ShipmentCharges>({
     shipping_charges: initialShipment?.shipping_charges ?? 180,
     fuel_charges: initialShipment?.fuel_charges ?? 18,
@@ -101,26 +106,93 @@ export default function ShipmentForm({
     },
   });
 
-  // Prefill merchant pickup details on create
+  // Load saved pickup addresses and apply default on create (or match on edit)
   useEffect(() => {
-    if (isEditing) return;
     let active = true;
+
+    const applyAddress = (addr: PickupAddress) => {
+      setSelectedAddressId(String(addr.id));
+      setValue("sender_name", addr.sender_name, { shouldValidate: true });
+      setValue("sender_phone", addr.sender_phone, { shouldValidate: true });
+      setValue("pickup_city", addr.pickup_city, { shouldValidate: true });
+      setValue("pickup_address", addr.pickup_address, { shouldValidate: true });
+    };
+
     profileService
-      .getProfile()
-      .then((profile) => {
+      .listPickupAddresses()
+      .then((list) => {
         if (!active) return;
-        setValue("sender_name", profile.merchant.business_name || "");
-        setValue("sender_phone", profile.merchant.business_phone || "");
-        setValue("pickup_city", profile.merchant.city || "");
-        setValue("pickup_address", profile.merchant.business_address || "");
+        setPickupAddresses(list);
+
+        if (isEditing && initialShipment) {
+          const match = list.find(
+            (a) =>
+              a.sender_name === initialShipment.sender_name &&
+              a.sender_phone === initialShipment.sender_phone &&
+              a.pickup_city === initialShipment.pickup_city &&
+              a.pickup_address === initialShipment.pickup_address,
+          );
+          if (match) {
+            setSelectedAddressId(String(match.id));
+          } else {
+            setManualPickup(true);
+          }
+          return;
+        }
+
+        if (list.length > 0) {
+          const defaultAddr = list.find((a) => a.is_default) ?? list[0];
+          applyAddress(defaultAddr);
+        } else {
+          setManualPickup(true);
+          // Fall back to merchant profile if no saved pickup addresses yet
+          profileService
+            .getProfile()
+            .then((profile) => {
+              if (!active) return;
+              setValue("sender_name", profile.merchant.business_name || "");
+              setValue("sender_phone", profile.merchant.business_phone || "");
+              setValue("pickup_city", profile.merchant.city || "");
+              setValue(
+                "pickup_address",
+                profile.merchant.business_address || "",
+              );
+            })
+            .catch(() => {
+              // Ignore prefill errors
+            });
+        }
       })
       .catch(() => {
-        // Ignore prefill errors
+        if (!active) return;
+        if (!isEditing) setManualPickup(true);
       });
+
     return () => {
       active = false;
     };
-  }, [isEditing, setValue]);
+  }, [isEditing, initialShipment, setValue]);
+
+  const handleSelectPickupAddress = (val: string | null) => {
+    if (!val) return;
+    if (val === "manual") {
+      setSelectedAddressId("manual");
+      setManualPickup(true);
+      return;
+    }
+    const addr = pickupAddresses.find((a) => String(a.id) === val);
+    if (!addr) return;
+    setSelectedAddressId(val);
+    setManualPickup(false);
+    setValue("sender_name", addr.sender_name, { shouldValidate: true });
+    setValue("sender_phone", addr.sender_phone, { shouldValidate: true });
+    setValue("pickup_city", addr.pickup_city, { shouldValidate: true });
+    setValue("pickup_address", addr.pickup_address, { shouldValidate: true });
+  };
+
+  const selectedPickupAddress = pickupAddresses.find(
+    (a) => String(a.id) === selectedAddressId,
+  );
 
   const weight = watch("weight");
   const pickupCity = watch("pickup_city");
@@ -229,67 +301,138 @@ export default function ShipmentForm({
           {/* Sender / Pickup */}
           <Card className="rounded-2xl shadow-[0_6px_20px_rgba(47,37,26,.04)]">
             <CardHeader className="border-b border-border pb-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-                  <MapPin size={18} />
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+                    <MapPin size={18} />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base">
+                      Shipper &amp; Pickup Details
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      Select a saved pickup address from your merchant profile.
+                    </CardDescription>
+                  </div>
                 </div>
-                <div>
-                  <CardTitle className="text-base">
-                    Shipper &amp; Pickup Details
-                  </CardTitle>
-                  <CardDescription className="text-xs">
-                    Auto-filled from your merchant profile. Adjust if needed.
-                  </CardDescription>
-                </div>
+                <Link
+                  to="/profile"
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  Manage addresses
+                </Link>
               </div>
             </CardHeader>
-            <CardContent className="grid gap-4 pt-5 sm:grid-cols-2">
-              <FormInput
-                id="sender_name"
-                label="Sender / Business Name"
-                error={errors.sender_name?.message}
-                {...register("sender_name")}
-              />
-              <FormInput
-                id="sender_phone"
-                label="Sender Phone"
-                placeholder="03001234567"
-                error={errors.sender_phone?.message}
-                {...register("sender_phone")}
-              />
-              <FormInput
-                id="pickup_city"
-                label="Pickup City"
-                placeholder="Lahore"
-                error={errors.pickup_city?.message}
-                {...register("pickup_city")}
-              />
-              <FormInput
-                id="order_reference"
-                label="Order Reference (Optional)"
-                placeholder="ORD-1001"
-                error={errors.order_reference?.message}
-                {...register("order_reference")}
-              />
-              <div className="space-y-2 sm:col-span-2">
-                <Label
-                  htmlFor="pickup_address"
-                  className="text-sm font-semibold text-foreground"
-                >
-                  Pickup Address
-                </Label>
-                <Textarea
-                  id="pickup_address"
-                  rows={2}
-                  className="rounded-md bg-background/40 shadow-none"
-                  {...register("pickup_address")}
-                />
-                {errors.pickup_address && (
-                  <p className="text-xs text-destructive">
-                    {errors.pickup_address.message}
-                  </p>
+            <CardContent className="space-y-4 pt-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {pickupAddresses.length > 0 && (
+                  <div className="space-y-2">
+                    <Label
+                      htmlFor="pickup_address_select"
+                      className="text-sm font-semibold text-foreground"
+                    >
+                      Pickup Address
+                    </Label>
+                    <Select
+                      value={selectedAddressId}
+                      onValueChange={handleSelectPickupAddress}
+                    >
+                      <SelectTrigger
+                        id="pickup_address_select"
+                        className="h-11 text-sm"
+                      >
+                        <SelectValue placeholder="Choose pickup address">
+                          {selectedPickupAddress
+                            ? `${selectedPickupAddress.label} (${selectedPickupAddress.pickup_city})`
+                            : manualPickup
+                              ? "Enter manually"
+                              : "Choose pickup address"}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {pickupAddresses.map((addr) => (
+                          <SelectItem key={addr.id} value={String(addr.id)}>
+                            {addr.label} — {addr.pickup_city}
+                            {addr.is_default ? " (Default)" : ""}
+                          </SelectItem>
+                        ))}
+                        <SelectItem value="manual">
+                          Enter pickup details manually
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 )}
+
+                <FormInput
+                  id="order_reference"
+                  label="Order Reference (Optional)"
+                  placeholder="ORD-1001"
+                  error={errors.order_reference?.message}
+                  {...register("order_reference")}
+                />
               </div>
+
+              {selectedPickupAddress && !manualPickup && (
+                <div className="rounded-xl border border-border bg-muted/25 p-3.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-foreground">
+                      {selectedPickupAddress.sender_name}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {selectedPickupAddress.sender_phone}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-muted-foreground">
+                    {selectedPickupAddress.pickup_address},{" "}
+                    {selectedPickupAddress.pickup_city}
+                  </p>
+                </div>
+              )}
+
+              {(manualPickup || pickupAddresses.length === 0) && (
+                <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
+                  <FormInput
+                    id="sender_name"
+                    label="Sender / Business Name"
+                    error={errors.sender_name?.message}
+                    {...register("sender_name")}
+                  />
+                  <FormInput
+                    id="sender_phone"
+                    label="Sender Phone"
+                    placeholder="03001234567"
+                    error={errors.sender_phone?.message}
+                    {...register("sender_phone")}
+                  />
+                  <FormInput
+                    id="pickup_city"
+                    label="Pickup City"
+                    placeholder="Lahore"
+                    error={errors.pickup_city?.message}
+                    {...register("pickup_city")}
+                  />
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label
+                      htmlFor="pickup_address"
+                      className="text-sm font-semibold text-foreground"
+                    >
+                      Full Pickup Address
+                    </Label>
+                    <Textarea
+                      id="pickup_address"
+                      rows={2}
+                      className="rounded-md bg-background/40 shadow-none"
+                      {...register("pickup_address")}
+                    />
+                    {errors.pickup_address && (
+                      <p className="text-xs text-destructive">
+                        {errors.pickup_address.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
 

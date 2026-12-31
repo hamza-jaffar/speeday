@@ -52,3 +52,52 @@ export const merchantProfileSchema = z.object({
 });
 
 export type MerchantProfileFormValues = z.infer<typeof merchantProfileSchema>;
+
+export const changePasswordSchema = z
+  .object({
+    current_password: z.string().min(1, "Current password is required."),
+    new_password: z
+      .string()
+      .min(8, "New password must be at least 8 characters.")
+      .max(255, "New password is too long."),
+    new_password_confirmation: z
+      .string()
+      .min(1, "Please confirm your new password."),
+  })
+  .refine((data) => data.new_password === data.new_password_confirmation, {
+    message: "New password confirmation does not match.",
+    path: ["new_password_confirmation"],
+  });
+
+export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
+
+export const pickupAddressSchema = z.object({
+  label: z
+    .string()
+    .trim()
+    .min(1, "Address label is required.")
+    .max(100, "Label must not exceed 100 characters."),
+  sender_name: z
+    .string()
+    .trim()
+    .min(1, "Sender name is required.")
+    .max(150, "Sender name must not exceed 150 characters."),
+  sender_phone: z
+    .string()
+    .trim()
+    .min(1, "Sender phone is required.")
+    .max(30, "Sender phone must not exceed 30 characters."),
+  pickup_city: z
+    .string()
+    .trim()
+    .min(1, "Pickup city is required.")
+    .max(100, "Pickup city must not exceed 100 characters."),
+  pickup_address: z
+    .string()
+    .trim()
+    .min(1, "Pickup address is required.")
+    .max(1000, "Pickup address must not exceed 1000 characters."),
+  is_default: z.boolean().optional(),
+});
+
+export type PickupAddressFormValues = z.infer<typeof pickupAddressSchema>;

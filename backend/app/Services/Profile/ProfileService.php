@@ -181,4 +181,225 @@ class ProfileService
             'status' => $merchant['status'],
         ];
     }
+
+    public function changePassword(int $userId, string $currentPassword, string $newPassword): void
+    {
+        $user = $this->db->fetchOne(
+            'SELECT id, password FROM users WHERE id = ? LIMIT 1',
+            [$userId]
+        );
+
+        if ($user === null) {
+            throw new DomainException('User account not found.', 404);
+        }
+
+        if (!password_verify($currentPassword, (string) $user['password'])) {
+            throw new DomainException('Current password is incorrect.', 422);
+        }
+
+        if (password_verify($newPassword, (string) $user['password'])) {
+            throw new DomainException('New password must be different from your current password.', 422);
+        }
+
+        $hashed = password_hash($newPassword, PASSWORD_DEFAULT);
+        $this->db->execute(
+            'UPDATE users SET password = ? WHERE id = ?',
+            [$hashed, $userId]
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // Pickup Addresses
+    // -------------------------------------------------------------------------
+
+    public function listPickupAddresses(int $merchantId): array
+    {
+        $rows = $this->db->fetchAll(
+            'SELECT * FROM merchant_pickup_addresses
+             WHERE merchant_id = ?
+             ORDER BY is_default DESC, created_at DESC, id DESC',
+            [$merchantId]
+        );
+
+        return array_map([$this, 'formatPickupAddress'], $rows);
+    }
+
+    public function getPickupAddressById(int $merchantId, int $id): ?array
+    {
+        $row = $this->db->fetchOne(
+            'SELECT * FROM merchant_pickup_addresses WHERE id = ? AND merchant_id = ? LIMIT 1',
+            [$id, $merchantId]
+        );
+
+        return $row !== null ? $this->formatPickupAddress($row) : null;
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function createPickupAddress(int $merchantId, array $data): array
+    {
+        $count = (int) ($this->db->fetchOne(
+            'SELECT COUNT(*) AS cnt FROM merchant_pickup_addresses WHERE merchant_id = ?',
+            [$merchantId]
+        )['cnt'] ?? 0);
+
+        $isDefault = !empty($data['is_default']) || $count === 0;
+
+        return $this->db->transaction(function (Database $db) use ($merchantId, $data, $isDefault) {
+            if ($isDefault) {
+                $db->execute(
+                    'UPDATE merchant_pickup_addresses SET is_default = 0 WHERE merchant_id = ?',
+                    [$merchantId]
+                );
+            }
+
+            $id = (int) $db->insert(
+                'INSERT INTO merchant_pickup_addresses (
+                    merchant_id, label, sender_name, sender_phone, pickup_city, pickup_address, is_default
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                [
+                    $merchantId,
+                    trim((string) $data['label']),
+                    trim((string) $data['sender_name']),
+                    trim((string) $data['sender_phone']),
+                    trim((string) $data['pickup_city']),
+                    trim((string) $data['pickup_address']),
+                    $isDefault ? 1 : 0,
+                ]
+            );
+
+            $row = $db->fetchOne('SELECT * FROM merchant_pickup_addresses WHERE id = ?', [$id]);
+            return $this->formatPickupAddress($row);
+        });
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function updatePickupAddress(int $merchantId, int $id, array $data): array
+    {
+        $existing = $this->db->fetchOne(
+            'SELECT * FROM merchant_pickup_addresses WHERE id = ? AND merchant_id = ? LIMIT 1',
+            [$id, $merchantId]
+        );
+
+        if ($existing === null) {
+            throw new DomainException('Pickup address not found.', 404);
+        }
+
+        $isDefault = isset($data['is_default'])
+            ? (bool) $data['is_default']
+            : (bool) $existing['is_default'];
+
+        return $this->db->transaction(function (Database $db) use ($merchantId, $id, $data, $isDefault) {
+            if ($isDefault) {
+                $db->execute(
+                    'UPDATE merchant_pickup_addresses SET is_default = 0 WHERE merchant_id = ?',
+                    [$merchantId]
+                );
+            }
+
+            $db->execute(
+                'UPDATE merchant_pickup_addresses
+                 SET label = ?, sender_name = ?, sender_phone = ?, pickup_city = ?, pickup_address = ?, is_default = ?
+                 WHERE id = ? AND merchant_id = ?',
+                [
+                    trim((string) $data['label']),
+                    trim((string) $data['sender_name']),
+                    trim((string) $data['sender_phone']),
+                    trim((string) $data['pickup_city']),
+                    trim((string) $data['pickup_address']),
+                    $isDefault ? 1 : 0,
+                    $id,
+                    $merchantId,
+                ]
+            );
+
+            $row = $db->fetchOne('SELECT * FROM merchant_pickup_addresses WHERE id = ?', [$id]);
+            return $this->formatPickupAddress($row);
+        });
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function setDefaultPickupAddress(int $merchantId, int $id): array
+    {
+        $existing = $this->db->fetchOne(
+            'SELECT * FROM merchant_pickup_addresses WHERE id = ? AND merchant_id = ? LIMIT 1',
+            [$id, $merchantId]
+        );
+
+        if ($existing === null) {
+            throw new DomainException('Pickup address not found.', 404);
+        }
+
+        return $this->db->transaction(function (Database $db) use ($merchantId, $id) {
+            $db->execute(
+                'UPDATE merchant_pickup_addresses SET is_default = 0 WHERE merchant_id = ?',
+                [$merchantId]
+            );
+            $db->execute(
+                'UPDATE merchant_pickup_addresses SET is_default = 1 WHERE id = ? AND merchant_id = ?',
+                [$id, $merchantId]
+            );
+
+            $row = $db->fetchOne('SELECT * FROM merchant_pickup_addresses WHERE id = ?', [$id]);
+            return $this->formatPickupAddress($row);
+        });
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function deletePickupAddress(int $merchantId, int $id): array
+    {
+        $existing = $this->db->fetchOne(
+            'SELECT * FROM merchant_pickup_addresses WHERE id = ? AND merchant_id = ? LIMIT 1',
+            [$id, $merchantId]
+        );
+
+        if ($existing === null) {
+            throw new DomainException('Pickup address not found.', 404);
+        }
+
+        return $this->db->transaction(function (Database $db) use ($merchantId, $id, $existing) {
+            $db->execute(
+                'DELETE FROM merchant_pickup_addresses WHERE id = ? AND merchant_id = ?',
+                [$id, $merchantId]
+            );
+
+            if ((bool) $existing['is_default']) {
+                $next = $db->fetchOne(
+                    'SELECT id FROM merchant_pickup_addresses WHERE merchant_id = ? ORDER BY created_at DESC, id DESC LIMIT 1',
+                    [$merchantId]
+                );
+                if ($next !== null) {
+                    $db->execute(
+                        'UPDATE merchant_pickup_addresses SET is_default = 1 WHERE id = ?',
+                        [(int) $next['id']]
+                    );
+                }
+            }
+
+            return $this->formatPickupAddress($existing);
+        });
+    }
+
+    private function formatPickupAddress(array $row): array
+    {
+        return [
+            'id' => (int) $row['id'],
+            'merchant_id' => (int) $row['merchant_id'],
+            'label' => (string) $row['label'],
+            'sender_name' => (string) $row['sender_name'],
+            'sender_phone' => (string) $row['sender_phone'],
+            'pickup_city' => (string) $row['pickup_city'],
+            'pickup_address' => (string) $row['pickup_address'],
+            'is_default' => (bool) $row['is_default'],
+            'created_at' => (string) $row['created_at'],
+            'updated_at' => (string) $row['updated_at'],
+        ];
+    }
 }
