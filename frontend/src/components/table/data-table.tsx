@@ -74,7 +74,7 @@ export function DataTable<TData, TValue>({
   }
 
   return (
-    <div className="space-y-0">
+    <div className="w-full min-w-0 space-y-0">
       {selectedRows.length > 0 && renderBulkActions && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-accent/50 px-4 py-2.5 text-xs">
           <span className="font-semibold text-foreground">

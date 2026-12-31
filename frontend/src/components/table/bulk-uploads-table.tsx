@@ -32,9 +32,16 @@ export function BulkUploadsTable({
         cell: ({ row }) => {
           const u = row.original;
           return (
-            <div>
-              <div className="font-medium">{u.file_name}</div>
-              <div className="text-xs text-muted-foreground">{u.file_path}</div>
+            <div className="max-w-64 sm:max-w-xs">
+              <div className="truncate font-medium" title={u.file_name}>
+                {u.file_name}
+              </div>
+              <div
+                className="truncate text-xs text-muted-foreground"
+                title={u.file_path}
+              >
+                {u.file_path}
+              </div>
             </div>
           );
         },

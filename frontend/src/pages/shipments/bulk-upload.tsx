@@ -203,7 +203,7 @@ export default function BulkUploadPage() {
       {/* Active Batch Rows Preview */}
       {activeBatch && (
         <Card className="gap-0 overflow-hidden rounded-2xl py-0 shadow-[0_6px_20px_rgba(47,37,26,.04)]">
-          <CardHeader className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <CardHeader className="flex flex-col gap-3 border-b border-border py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <div className="flex items-center gap-2.5">
                 <CardTitle className="text-base">
@@ -247,7 +247,7 @@ export default function BulkUploadPage() {
 
       {/* Upload History */}
       <Card className="gap-0 overflow-hidden rounded-2xl py-0 shadow-[0_6px_20px_rgba(47,37,26,.04)]">
-        <CardHeader className="border-b border-border pb-3">
+        <CardHeader className="border-b border-border py-4">
           <CardTitle className="text-base">Upload History</CardTitle>
         </CardHeader>
         <CardContent className="p-0">

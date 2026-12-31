@@ -38,38 +38,38 @@ export default function MerchantLayout() {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset>
+      <SidebarInset className="min-w-0 overflow-x-clip">
         <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-2 border-b bg-card/95 px-4 backdrop-blur-sm transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-          <div className="flex items-center gap-2">
-            <SidebarTrigger className="-ml-1" />
+          <div className="flex min-w-0 items-center gap-2">
+            <SidebarTrigger className="-ml-1 shrink-0" />
             <Separator
               orientation="vertical"
-              className="mr-2 data-[orientation=vertical]:h-4"
+              className="mr-2 shrink-0 data-[orientation=vertical]:h-4"
             />
-            <Breadcrumb>
+            <Breadcrumb className="min-w-0">
               <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbPage>{pageTitle}</BreadcrumbPage>
+                <BreadcrumbItem className="min-w-0">
+                  <BreadcrumbPage className="truncate">{pageTitle}</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
           </div>
 
-          <div className="hidden items-center gap-2 text-right sm:flex">
-            <span className="text-sm font-medium text-foreground">
+          <div className="hidden min-w-0 items-center gap-2 text-right sm:flex">
+            <span className="truncate text-sm font-medium text-foreground">
               {merchant?.business_name}
             </span>
-            <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+            <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
               {merchant?.merchant_code}
             </span>
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-8">
-          <div className="mx-auto">
+        <div className="min-w-0 flex-1 p-4 md:p-8">
+          <div className="mx-auto w-full min-w-0">
             <Outlet />
           </div>
-        </main>
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );
