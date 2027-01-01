@@ -1,3 +1,5 @@
+import QRCode from "qrcode";
+
 import { generateCode128Svg } from "@/components/shipments/awb/code128-barcode";
 import { profileService } from "@/services/profile.service";
 import type { PrintPreferences } from "@/types/profile";
@@ -23,6 +25,7 @@ function escapeHtml(value: string | number | null | undefined): string {
 function buildSingleLabelMarkup(
   shipment: Shipment,
   prefs: PrintPreferences,
+  qrSvg?: string,
 ): string {
   const barcodeSvg = generateCode128Svg(shipment.tracking_number, {
     height: 56,
@@ -72,14 +75,19 @@ function buildSingleLabelMarkup(
       <div class="tracking-text">${escapeHtml(shipment.tracking_number)}</div>
     </div>
 
-    <div class="row route-row">
-      <div class="route-cell">
+    <div class="row route-row" style="align-items: center;">
+      <div class="route-cell" style="border-right: 1px solid #d4d4d8;">
         <div class="label">Origin</div>
         <div class="city-big">${escapeHtml(shipment.pickup_city)}</div>
-      </div>
-      <div class="route-cell">
-        <div class="label">Destination</div>
+        <div class="label" style="margin-top: 6px;">Destination</div>
         <div class="city-big">${escapeHtml(shipment.delivery_city)}</div>
+      </div>
+      <div class="route-cell" style="display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: none;">
+        ${
+          qrSvg
+            ? `<div style="width: 72px; height: 72px;">${qrSvg}</div><div class="label" style="margin-top: 2px;">Scan to Track</div>`
+            : `<div class="label">Track Online</div><div style="font-size: 9px;">/track/${escapeHtml(shipment.tracking_number)}</div>`
+        }
       </div>
     </div>
 
@@ -176,6 +184,7 @@ function buildSingleLabelMarkup(
 export function buildAwbPrintHtml(
   shipment: Shipment,
   preferences?: Partial<PrintPreferences>,
+  qrSvg?: string,
 ): string {
   const prefs: PrintPreferences = { ...DEFAULT_PREFS, ...preferences };
   const copies = Math.min(5, Math.max(1, Math.round(prefs.copies_per_parcel)));
@@ -186,7 +195,7 @@ export function buildAwbPrintHtml(
       : "@page { size: A4 portrait; margin: 8mm; }";
 
   const labels = Array.from({ length: copies })
-    .map(() => buildSingleLabelMarkup(shipment, prefs))
+    .map(() => buildSingleLabelMarkup(shipment, prefs, qrSvg))
     .join("");
 
   const containerClass =
@@ -291,8 +300,22 @@ export function printAwbLabel(
   shipment: Shipment,
   preferences?: Partial<PrintPreferences>,
 ): void {
-  const openWithPrefs = (resolvedPrefs: Partial<PrintPreferences>) => {
-    const html = buildAwbPrintHtml(shipment, resolvedPrefs);
+  const openWithPrefs = async (resolvedPrefs: Partial<PrintPreferences>) => {
+    const trackingUrl = `${window.location.origin}/track/${encodeURIComponent(shipment.tracking_number)}`;
+    let qrSvg: string | undefined;
+    try {
+      qrSvg = await QRCode.toString(trackingUrl, {
+        type: "svg",
+        margin: 1,
+        width: 72,
+        errorCorrectionLevel: "M",
+        color: { dark: "#111111", light: "#ffffff" },
+      });
+    } catch {
+      qrSvg = undefined;
+    }
+
+    const html = buildAwbPrintHtml(shipment, resolvedPrefs, qrSvg);
     const printWindow = window.open("", "_blank", "width=820,height=780");
 
     if (!printWindow) {
@@ -325,12 +348,12 @@ export function printAwbLabel(
   };
 
   if (preferences) {
-    openWithPrefs(preferences);
+    void openWithPrefs(preferences);
     return;
   }
 
   void profileService
     .getPrintPreferences()
-    .then((prefs) => openWithPrefs(prefs))
-    .catch(() => openWithPrefs(DEFAULT_PREFS));
+    .then((prefs) => void openWithPrefs(prefs))
+    .catch(() => void openWithPrefs(DEFAULT_PREFS));
 }

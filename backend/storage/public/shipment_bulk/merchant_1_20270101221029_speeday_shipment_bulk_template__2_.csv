@@ -1,0 +1,2 @@
+"order_reference","sender_name","sender_phone","pickup_address","pickup_city","receiver_name","receiver_phone","receiver_alternate_phone","delivery_address","delivery_city","delivery_instructions","parcel_description","quantity","weight","length","width","height","declared_value","payment_type","cod_amount","status"
+"ORD-1001","Degvora","3001234567","Plot 12, Industrial Area","Lahore","Ali Khan","3219876543","","House 45, Block B, Gulshan","Karachi","Call before delivery","Electronic Accessories","1","1.5","20","15","10","3500","cod","3500","booked"

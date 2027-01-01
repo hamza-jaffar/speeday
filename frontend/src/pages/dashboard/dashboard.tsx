@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Plus, RefreshCw, Truck } from "lucide-react";
+import { FileSpreadsheet, Plus, RefreshCw, Truck } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { DashboardActivity } from "@/components/dashboard/dashboard-activity";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/use-auth";
 import { extractApiError } from "@/lib/axios";
+import { exportRowsToXlsx } from "@/lib/excel";
 import { dashboardService } from "@/services/dashboard.service";
 import type {
   DashboardOverviewResponse,
@@ -69,6 +70,34 @@ export default function DashboardPage() {
         />
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!data || loading}
+            onClick={() => {
+              if (!data) return;
+              exportRowsToXlsx(
+                [
+                  { Metric: "Total Shipments", Value: data.stats.total_shipments },
+                  { Metric: "Pending / Booked", Value: data.stats.pending_shipments },
+                  { Metric: "In Transit", Value: data.stats.in_transit_shipments },
+                  { Metric: "Delivered", Value: data.stats.delivered_shipments },
+                  { Metric: "Returned / Failed", Value: data.stats.returned_rto_shipments },
+                  { Metric: "Cancelled", Value: data.stats.cancelled_shipments },
+                  { Metric: "Unsettled COD (PKR)", Value: data.cod_overview?.unsettled_cod ?? 0 },
+                  { Metric: "Settled This Month (PKR)", Value: data.cod_overview?.settled_this_month ?? 0 },
+                  { Metric: "Credit Charges (PKR)", Value: data.credit_overview?.total_charges ?? 0 },
+                  { Metric: "Credit Outstanding (PKR)", Value: data.credit_overview?.outstanding_balance ?? 0 },
+                ],
+                `Dashboard ${range}d`,
+                `speeday-dashboard-${range}d.xlsx`,
+              );
+            }}
+          >
+            <FileSpreadsheet size={14} />
+            Export Excel
+          </Button>
           <Button
             type="button"
             variant="outline"

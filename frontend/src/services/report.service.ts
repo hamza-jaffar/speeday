@@ -1,4 +1,7 @@
+import * as XLSX from "xlsx";
+
 import { apiClient } from "@/lib/axios";
+import { downloadWorkbookAsXlsx, parseCsvToAoa } from "@/lib/excel";
 import type { ApiResponse } from "@/types/auth";
 import type {
   CodReportFilters,
@@ -89,6 +92,42 @@ export const reportService = {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+  },
+
+  /**
+   * Fetches the authenticated, merchant-scoped CSV from the backend and converts it
+   * into a native Excel (.xlsx) workbook on the client with zero backend duplication.
+   */
+  async exportXlsx(
+    type: ReportType,
+    filters: Record<string, string | number | undefined>,
+  ): Promise<void> {
+    const cleanParams: Record<string, string | number> = { type };
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "" && value !== "all") {
+        cleanParams[key] = value;
+      }
+    });
+
+    const response = await apiClient.get("/reports/export", {
+      params: cleanParams,
+      responseType: "text",
+    });
+
+    const csvText =
+      typeof response.data === "string"
+        ? response.data
+        : String(response.data ?? "");
+
+    const aoa = parseCsvToAoa(csvText);
+    const safeAoa = aoa.length > 0 ? aoa : [["No records found"]];
+    const worksheet = XLSX.utils.aoa_to_sheet(safeAoa);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, `${type} Report`.slice(0, 31));
+    downloadWorkbookAsXlsx(
+      workbook,
+      `${type}-report-${new Date().toISOString().slice(0, 10)}.xlsx`,
+    );
   },
 };
 

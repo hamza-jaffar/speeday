@@ -168,9 +168,9 @@ class ReportController
         if ($out !== false) {
             // UTF-8 BOM so Microsoft Excel detects UTF-8 properly
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, $export['headers']);
+            fputcsv($out, $export['headers'], ',', '"', '');
             foreach ($export['rows'] as $row) {
-                fputcsv($out, $row);
+                fputcsv($out, $row, ',', '"', '');
             }
             fclose($out);
         }

@@ -20,6 +20,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { extractApiError } from "@/lib/axios";
+import { exportRowsToXlsx, parseSpreadsheetFile } from "@/lib/excel";
 import { shipmentService } from "@/services/shipment.service";
 import type { BulkUpload, BulkUploadDetail } from "@/types/shipment";
 import Heading from "@/components/ui/heading";
@@ -73,7 +74,7 @@ export default function BulkUploadPage() {
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFile) {
-      const msg = "Please select a CSV file to upload.";
+      const msg = "Please select an Excel (.xlsx, .xls) or CSV file to upload.";
       setError(msg);
       toast.error(msg);
       return;
@@ -82,7 +83,27 @@ export default function BulkUploadPage() {
     setUploading(true);
     setError("");
     try {
-      const detail = await shipmentService.uploadBulkFile(selectedFile);
+      let fileToSend = selectedFile;
+      const lowerName = selectedFile.name.toLowerCase();
+      if (lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls")) {
+        const rows = await parseSpreadsheetFile(selectedFile, 1000);
+        if (rows.length === 0) {
+          throw new Error("The selected Excel file contains no data rows.");
+        }
+        const headers = Object.keys(rows[0]);
+        const escapeCell = (val: string) =>
+          `"${String(val ?? "").replace(/"/g, '""')}"`;
+        const csvContent = [
+          headers.map(escapeCell).join(","),
+          ...rows.map((row) =>
+            headers.map((h) => escapeCell(row[h] ?? "")).join(","),
+          ),
+        ].join("\n");
+        const csvName = selectedFile.name.replace(/\.(xlsx|xls)$/i, ".csv");
+        fileToSend = new File([csvContent], csvName, { type: "text/csv" });
+      }
+
+      const detail = await shipmentService.uploadBulkFile(fileToSend);
       setActiveBatch(detail);
       setSelectedFile(null);
       toast.success(
@@ -96,6 +117,38 @@ export default function BulkUploadPage() {
     } finally {
       setUploading(false);
     }
+  };
+
+  const handleDownloadExcelTemplate = () => {
+    exportRowsToXlsx(
+      [
+        {
+          order_reference: "ORD-1001",
+          sender_name: "",
+          sender_phone: "",
+          pickup_address: "",
+          pickup_city: "",
+          receiver_name: "Ali Khan",
+          receiver_phone: "03001234567",
+          receiver_alternate_phone: "",
+          delivery_address: "House 10, Block B, Gulshan",
+          delivery_city: "Karachi",
+          delivery_instructions: "Call before delivery",
+          parcel_description: "Apparel",
+          quantity: 1,
+          weight: 1.0,
+          length: 20,
+          width: 15,
+          height: 10,
+          declared_value: 2500,
+          payment_type: "cod",
+          cod_amount: 2500,
+          status: "booked",
+        },
+      ],
+      "Shipments Template",
+      "speeday-bulk-shipments-template.xlsx",
+    );
   };
 
   const handleViewBatch = async (id: number) => {
@@ -137,18 +190,29 @@ export default function BulkUploadPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Heading
           title="Bulk Shipment Upload"
-          description="Upload a CSV file to validate and create multiple shipments at once."
+          description="Upload an Excel (.xlsx, .xls) or CSV file to validate and create multiple shipments at once."
         />
 
-        <a
-          href={shipmentService.getBulkTemplateUrl()}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-card px-4 text-sm font-medium transition hover:bg-accent"
-        >
-          <Download size={16} />
-          <span>Download CSV Template</span>
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleDownloadExcelTemplate}
+          >
+            <FileSpreadsheet size={14} />
+            <span>Download Excel Template</span>
+          </Button>
+          <a
+            href={shipmentService.getBulkTemplateUrl()}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-[min(var(--radius-md),10px)] border border-input bg-card px-2.5 text-sm font-medium transition hover:bg-accent"
+          >
+            <Download size={14} />
+            <span>CSV Template</span>
+          </a>
+        </div>
       </div>
 
       {error && (
@@ -165,10 +229,12 @@ export default function BulkUploadPage() {
               <FileSpreadsheet size={20} />
             </div>
             <div>
-              <CardTitle className="text-base">Upload CSV File</CardTitle>
+              <CardTitle className="text-base">
+                Upload Excel or CSV File
+              </CardTitle>
               <CardDescription className="text-xs">
-                Sender/pickup fields default to your merchant profile if left
-                blank in the CSV.
+                Supports .xlsx, .xls, and .csv. Sender/pickup fields default to
+                your merchant profile if left blank.
               </CardDescription>
             </div>
           </div>
@@ -180,7 +246,7 @@ export default function BulkUploadPage() {
           >
             <input
               type="file"
-              accept=".csv,text/csv"
+              accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
               onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
               className="block w-full flex-1 cursor-pointer rounded-md border border-dashed border-input bg-background/40 px-4 py-2.5 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary-foreground"
             />

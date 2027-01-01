@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Download, LoaderCircle, Printer } from "lucide-react";
+import { Download, FileSpreadsheet, LoaderCircle, Printer } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -20,10 +20,11 @@ export function ReportExportActions({
   onPrint,
   disabled = false,
 }: ReportExportActionsProps) {
-  const [exporting, setExporting] = useState(false);
+  const [exportingCsv, setExportingCsv] = useState(false);
+  const [exportingXlsx, setExportingXlsx] = useState(false);
 
-  const handleExport = async () => {
-    setExporting(true);
+  const handleExportCsv = async () => {
+    setExportingCsv(true);
     try {
       await reportService.exportCsv(reportType, filters);
       toast.success("CSV report downloaded successfully.");
@@ -32,7 +33,21 @@ export function ReportExportActions({
         extractApiError(err, "Failed to export report CSV.").message,
       );
     } finally {
-      setExporting(false);
+      setExportingCsv(false);
+    }
+  };
+
+  const handleExportXlsx = async () => {
+    setExportingXlsx(true);
+    try {
+      await reportService.exportXlsx(reportType, filters);
+      toast.success("Excel (.xlsx) report downloaded successfully.");
+    } catch (err) {
+      toast.error(
+        extractApiError(err, "Failed to export Excel report.").message,
+      );
+    } finally {
+      setExportingXlsx(false);
     }
   };
 
@@ -58,16 +73,30 @@ export function ReportExportActions({
       </Button>
       <Button
         type="button"
+        variant="outline"
         size="sm"
-        onClick={() => void handleExport()}
-        disabled={disabled || exporting}
+        onClick={() => void handleExportCsv()}
+        disabled={disabled || exportingCsv || exportingXlsx}
       >
-        {exporting ? (
+        {exportingCsv ? (
           <LoaderCircle size={14} className="animate-spin" />
         ) : (
           <Download size={14} />
         )}
         <span>Export CSV</span>
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        onClick={() => void handleExportXlsx()}
+        disabled={disabled || exportingCsv || exportingXlsx}
+      >
+        {exportingXlsx ? (
+          <LoaderCircle size={14} className="animate-spin" />
+        ) : (
+          <FileSpreadsheet size={14} />
+        )}
+        <span>Export Excel</span>
       </Button>
     </div>
   );

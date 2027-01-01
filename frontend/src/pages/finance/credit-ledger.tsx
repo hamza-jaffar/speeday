@@ -24,6 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { extractApiError } from "@/lib/axios";
+import { exportRowsToXlsx } from "@/lib/excel";
 import { creditLedgerService } from "@/services/credit-ledger.service";
 import type {
   CreditInvoice,
@@ -119,6 +120,41 @@ export default function CreditLedgerPage() {
     URL.revokeObjectURL(url);
   };
 
+  const exportXlsx = () => {
+    if (tab === "ledger" && entries.length > 0) {
+      exportRowsToXlsx(
+        entries.map((e) => ({
+          Date: e.entry_date,
+          Reference: e.entry_reference,
+          Type: e.entry_type,
+          Description: e.description,
+          "CN / Invoice": e.tracking_number ?? e.invoice_number ?? "",
+          "Charges Added": e.direction === "debit" ? e.amount : 0,
+          "Payment / Credit": e.direction === "credit" ? e.amount : 0,
+          "Running Balance": e.running_balance ?? 0,
+        })),
+        "Credit Ledger",
+        `credit-ledger-page-${page}.xlsx`,
+      );
+    } else if (tab === "invoices" && invoices.length > 0) {
+      exportRowsToXlsx(
+        invoices.map((inv) => ({
+          "Invoice #": inv.invoice_number,
+          "Period Start": inv.period_start,
+          "Period End": inv.period_end,
+          "Due Date": inv.due_date,
+          Shipments: inv.total_shipments,
+          Total: inv.total_amount,
+          Paid: inv.amount_paid,
+          Outstanding: inv.outstanding_amount,
+          Status: inv.status,
+        })),
+        "Credit Invoices",
+        `credit-invoices-page-${page}.xlsx`,
+      );
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -127,8 +163,26 @@ export default function CreditLedgerPage() {
           description="Courier charges owed by your merchant account. Kept strictly separate from COD collections and settlements."
         />
         <div className="flex flex-wrap items-center gap-2">
-          {tab === "ledger" && entries.length > 0 && (
-            <Button type="button" variant="outline" size="sm" onClick={exportCsv}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={exportXlsx}
+            disabled={
+              tab === "ledger" ? entries.length === 0 : invoices.length === 0
+            }
+          >
+            <Download size={14} />
+            <span>Export Excel</span>
+          </Button>
+          {tab === "ledger" && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={exportCsv}
+              disabled={entries.length === 0}
+            >
               <Download size={14} />
               <span>Export CSV</span>
             </Button>
