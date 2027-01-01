@@ -267,7 +267,7 @@ export default function PickupRequestForm({
             <Button
               type="submit"
               disabled={isSubmitting || eligibleShipments.length === 0}
-              className="h-11 rounded-md px-6 font-semibold"
+              className="rounded-md font-semibold"
             >
               {isSubmitting && (
                 <LoaderCircle size={16} className="animate-spin" />

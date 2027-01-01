@@ -251,7 +251,7 @@ export default function ShipmentDetailPage() {
             type="button"
             variant="outline"
             onClick={() => printAwbLabel(shipment)}
-            className="h-9 rounded-md"
+            className="rounded-md"
           >
             <Printer size={15} />
             <span>Print AWB</span>
@@ -261,7 +261,7 @@ export default function ShipmentDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => void handleBook()}
-              className="h-9 rounded-md"
+              className="rounded-md"
             >
               <CheckCircle2 size={15} />
               <span>Book Shipment</span>
@@ -273,7 +273,7 @@ export default function ShipmentDetailPage() {
               variant="outline"
               disabled={busy}
               onClick={() => setEditing(true)}
-              className="h-9 rounded-md"
+              className="rounded-md"
             >
               <Edit3 size={15} />
               <span>Edit</span>
@@ -288,7 +288,7 @@ export default function ShipmentDetailPage() {
                   state: { selectedShipmentIds: [shipment.id] },
                 })
               }
-              className="h-9 rounded-md"
+              className="rounded-md"
             >
               <Truck size={15} />
               <span>Request Pickup</span>
@@ -303,7 +303,7 @@ export default function ShipmentDetailPage() {
                   state: { shipmentId: shipment.id },
                 })
               }
-              className="h-9 rounded-md"
+              className="rounded-md"
             >
               <RotateCcw size={15} />
               <span>Request Return</span>
@@ -315,7 +315,7 @@ export default function ShipmentDetailPage() {
               variant="outline"
               disabled={busy}
               onClick={() => setConfirmAction("cancel")}
-              className="h-9 rounded-md text-amber-700 hover:text-amber-800"
+              className="rounded-md text-amber-700 hover:text-amber-800"
             >
               <XCircle size={15} />
               <span>Cancel</span>
@@ -327,7 +327,7 @@ export default function ShipmentDetailPage() {
               variant="outline"
               disabled={busy}
               onClick={() => setConfirmAction("delete")}
-              className="h-9 rounded-md text-destructive hover:text-destructive"
+              className="rounded-md text-destructive hover:text-destructive"
             >
               <Trash2 size={15} />
               <span>Delete</span>

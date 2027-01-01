@@ -88,7 +88,7 @@ export default function ProfilePage() {
             type="button"
             variant="outline"
             onClick={() => void loadProfile()}
-            className="mt-4 h-10 rounded-xl px-5"
+            className="mt-4"
           >
             <RefreshCw size={15} />
             <span>Try again</span>

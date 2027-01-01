@@ -292,7 +292,7 @@ export default function PickupRequestsPage() {
                     type="button"
                     variant="outline"
                     onClick={() => setViewPickup(null)}
-                    className="h-9 rounded-md px-4"
+                    className="rounded-md"
                   >
                     Close
                   </Button>

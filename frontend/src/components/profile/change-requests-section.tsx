@@ -253,7 +253,7 @@ export function ChangeRequestsSection({
             variant="outline"
             size="sm"
             onClick={openContactModal}
-            className="h-9 rounded-lg text-xs"
+            className="text-xs"
           >
             <Building2 size={14} />
             <span>Request Contact Change</span>
@@ -262,7 +262,7 @@ export function ChangeRequestsSection({
             type="button"
             size="sm"
             onClick={() => void openBankModal()}
-            className="h-9 rounded-lg text-xs"
+            className="text-xs"
           >
             <Landmark size={14} />
             <span>Request Bank / IBAN Change</span>

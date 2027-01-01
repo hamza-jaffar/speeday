@@ -113,7 +113,6 @@ export default function FinanceOverviewPage() {
             size="sm"
             onClick={() => void loadOverview()}
             disabled={loading}
-            className="h-9 rounded-lg"
           >
             <RefreshCw
               size={14}
@@ -124,7 +123,6 @@ export default function FinanceOverviewPage() {
           <Button
             variant="outline"
             size="sm"
-            className="h-9 rounded-lg"
             render={<Link to="/audit-logs" />}
           >
             <History size={14} />
@@ -132,7 +130,6 @@ export default function FinanceOverviewPage() {
           </Button>
           <Button
             size="sm"
-            className="h-9 rounded-lg"
             render={<Link to="/finance/settlements" />}
           >
             <Wallet size={14} />

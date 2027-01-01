@@ -67,7 +67,7 @@ export function ConfirmDialog({
               variant="outline"
               disabled={loading}
               onClick={() => onOpenChange(false)}
-              className="h-9 rounded-md px-4"
+              className="rounded-md"
             >
               {cancelLabel}
             </Button>
@@ -76,7 +76,7 @@ export function ConfirmDialog({
               variant={variant === "destructive" ? "destructive" : "default"}
               disabled={loading}
               onClick={() => void onConfirm()}
-              className={`h-9 rounded-md px-4 font-semibold ${
+              className={`font-semibold ${
                 variant === "warning"
                   ? "bg-amber-600 text-white hover:bg-amber-700"
                   : ""

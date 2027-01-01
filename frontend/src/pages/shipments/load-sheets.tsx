@@ -403,7 +403,7 @@ export default function LoadSheetsPage() {
                     type="button"
                     disabled={creating}
                     onClick={() => void handleGenerate()}
-                    className="h-9 rounded-lg px-4 font-semibold"
+                    className="font-semibold"
                   >
                     {creating && (
                       <LoaderCircle size={14} className="animate-spin" />
@@ -789,7 +789,7 @@ export default function LoadSheetsPage() {
                     onClick={() =>
                       printLoadSheet(activeDetail, merchant?.business_name)
                     }
-                    className="h-8 rounded-lg"
+                    className="h-8"
                   >
                     <Printer size={14} />
                     <span>Print A4</span>

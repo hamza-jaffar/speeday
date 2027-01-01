@@ -166,7 +166,6 @@ export default function SettlementsPage() {
             variant="outline"
             size="sm"
             onClick={handleExport}
-            className="h-9 rounded-lg"
           >
             <Download size={14} />
             <span>Export CSV</span>
@@ -175,7 +174,6 @@ export default function SettlementsPage() {
             type="button"
             size="sm"
             onClick={() => void openRequestModal()}
-            className="h-9 rounded-lg"
           >
             <Plus size={14} />
             <span>Request Settlement</span>

@@ -144,7 +144,7 @@ export default function BulkUploadPage() {
           href={shipmentService.getBulkTemplateUrl()}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-input bg-card px-4 text-sm font-medium transition hover:bg-accent"
+          className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-card px-4 text-sm font-medium transition hover:bg-accent"
         >
           <Download size={16} />
           <span>Download CSV Template</span>
@@ -187,7 +187,7 @@ export default function BulkUploadPage() {
             <Button
               type="submit"
               disabled={uploading || !selectedFile}
-              className="h-11 rounded-md px-6 font-semibold"
+              className="rounded-md font-semibold"
             >
               {uploading ? (
                 <LoaderCircle size={16} className="animate-spin" />
@@ -228,7 +228,7 @@ export default function BulkUploadPage() {
                 type="button"
                 disabled={processing}
                 onClick={() => void handleProcessBatch(activeBatch.upload.id)}
-                className="h-10 rounded-md px-5 font-semibold"
+                className="rounded-md font-semibold"
               >
                 {processing ? (
                   <LoaderCircle size={16} className="animate-spin" />

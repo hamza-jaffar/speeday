@@ -85,7 +85,6 @@ export default function BankAccountsPage() {
           type="button"
           size="sm"
           onClick={() => setModalOpen(true)}
-          className="h-9 rounded-lg"
         >
           <Plus size={14} />
           <span>Add Bank Account</span>

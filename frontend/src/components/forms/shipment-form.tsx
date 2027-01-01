@@ -738,7 +738,7 @@ export default function ShipmentForm({
                   type="button"
                   disabled={isSubmitting}
                   onClick={submitWithStatus("booked")}
-                  className="h-11 w-full rounded-md font-semibold"
+                  className="w-full rounded-md font-semibold"
                 >
                   {isSubmitting ? (
                     <LoaderCircle size={16} className="animate-spin" />
@@ -756,7 +756,7 @@ export default function ShipmentForm({
                     variant="outline"
                     disabled={isSubmitting}
                     onClick={submitWithStatus("pending")}
-                    className="h-10 w-full rounded-md"
+                    className="w-full rounded-md"
                   >
                     Save as Draft (Pending)
                   </Button>
@@ -768,7 +768,7 @@ export default function ShipmentForm({
                     variant="ghost"
                     disabled={isSubmitting}
                     onClick={onCancel}
-                    className="h-10 w-full rounded-md"
+                    className="w-full rounded-md"
                   >
                     Cancel
                   </Button>

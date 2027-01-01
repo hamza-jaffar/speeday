@@ -148,7 +148,7 @@ export function ReportFiltersBar({
               variant="ghost"
               size="sm"
               onClick={onReset}
-              className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+              className="h-8 text-xs text-muted-foreground hover:text-foreground"
             >
               <RotateCcw size={13} />
               Reset filters

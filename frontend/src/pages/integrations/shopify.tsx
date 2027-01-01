@@ -177,7 +177,6 @@ export default function ShopifyIntegrationPage() {
           variant="outline"
           size="sm"
           onClick={() => void loadData()}
-          className="h-9 rounded-lg"
         >
           <RefreshCw size={14} />
           <span>Refresh</span>
@@ -241,7 +240,7 @@ export default function ShopifyIntegrationPage() {
               size="sm"
               disabled={disconnecting}
               onClick={() => setDisconnectOpen(true)}
-              className="h-9 rounded-lg text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+              className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
             >
               <Unplug size={14} />
               <span>Disconnect Store</span>
@@ -292,7 +291,7 @@ export default function ShopifyIntegrationPage() {
                 size="sm"
                 disabled={toggling}
                 onClick={() => void handleToggleAutoSync()}
-                className="h-9 shrink-0 rounded-lg px-4"
+                className="shrink-0"
               >
                 {toggling && (
                   <LoaderCircle size={14} className="animate-spin" />
@@ -350,7 +349,7 @@ export default function ShopifyIntegrationPage() {
               <Button
                 type="submit"
                 disabled={connecting || !shopDomain.trim()}
-                className="h-10 shrink-0 rounded-lg px-5 font-semibold"
+                className="shrink-0 font-semibold"
               >
                 {connecting ? (
                   <LoaderCircle size={16} className="animate-spin" />

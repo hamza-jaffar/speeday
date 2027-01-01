@@ -21,7 +21,7 @@ export default function ShipmentCreatePage() {
           type="button"
           variant="outline"
           onClick={() => navigate("/shipments")}
-          className="h-10 rounded-md px-4"
+          className="rounded-md"
         >
           <ArrowLeft size={16} />
           <span>Back to Shipments</span>

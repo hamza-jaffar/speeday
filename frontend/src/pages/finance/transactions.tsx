@@ -183,7 +183,6 @@ export default function TransactionsPage() {
             size="sm"
             disabled={!data}
             onClick={handlePrintLedger}
-            className="h-9 rounded-lg"
           >
             <Printer size={14} />
             <span>Print Ledger</span>
@@ -193,7 +192,6 @@ export default function TransactionsPage() {
             variant="outline"
             size="sm"
             onClick={handleExport}
-            className="h-9 rounded-lg"
           >
             <Download size={14} />
             <span>Export CSV</span>

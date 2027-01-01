@@ -234,7 +234,7 @@ export default function AuditLogsPage() {
             type="button"
             variant="outline"
             onClick={clearFilters}
-            className="h-9 rounded-md px-4"
+            className="rounded-md"
           >
             Clear Filters
           </Button>
@@ -479,7 +479,7 @@ export default function AuditLogsPage() {
                     type="button"
                     variant="outline"
                     onClick={() => setSelectedLog(null)}
-                    className="h-9 rounded-md px-4"
+                    className="rounded-md"
                   >
                     Close
                   </Button>

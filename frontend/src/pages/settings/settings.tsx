@@ -175,7 +175,7 @@ export default function SettingsPage() {
             type="button"
             variant="outline"
             onClick={() => void loadAll()}
-            className="mt-4 h-10 rounded-xl px-5"
+            className="mt-4"
           >
             <RefreshCw size={15} />
             <span>Try again</span>
@@ -367,7 +367,7 @@ export default function SettingsPage() {
               <Button
                 type="submit"
                 disabled={savingPrefs}
-                className="h-10 rounded-lg px-5 font-semibold"
+                className="font-semibold"
               >
                 {savingPrefs ? (
                   <LoaderCircle size={15} className="animate-spin" />
@@ -403,7 +403,6 @@ export default function SettingsPage() {
               setEditingAddress(null);
               setAddressModalOpen(true);
             }}
-            className="h-9 rounded-lg"
           >
             <Plus size={14} />
             <span>Add Pickup Address</span>

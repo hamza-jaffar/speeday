@@ -354,7 +354,7 @@ export default function SettlementRequestForm({
             type="button"
             variant="outline"
             onClick={onCancel}
-            className="h-10 rounded-md px-4"
+            className="rounded-md"
           >
             Cancel
           </Button>
@@ -367,7 +367,7 @@ export default function SettlementRequestForm({
             matchingCount === 0 ||
             estimatedTotal <= 0
           }
-          className="h-10 rounded-md px-5 font-semibold"
+          className="rounded-md font-semibold"
         >
           {submitting && <LoaderCircle size={16} className="animate-spin" />}
           <span>Submit Settlement Request</span>

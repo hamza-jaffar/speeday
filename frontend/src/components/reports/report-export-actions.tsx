@@ -52,7 +52,6 @@ export function ReportExportActions({
         size="sm"
         onClick={handlePrint}
         disabled={disabled}
-        className="h-9 rounded-lg"
       >
         <Printer size={14} />
         <span>Print</span>
@@ -62,7 +61,6 @@ export function ReportExportActions({
         size="sm"
         onClick={() => void handleExport()}
         disabled={disabled || exporting}
-        className="h-9 rounded-lg"
       >
         {exporting ? (
           <LoaderCircle size={14} className="animate-spin" />

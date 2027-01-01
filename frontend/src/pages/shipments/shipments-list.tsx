@@ -204,7 +204,7 @@ export default function ShipmentsListPage() {
             type="button"
             variant="outline"
             onClick={() => navigate("/shipments/bulk")}
-            className="h-10 rounded-md px-4"
+            className="rounded-md"
           >
             <Upload size={16} />
             <span>Bulk Upload</span>
@@ -212,7 +212,7 @@ export default function ShipmentsListPage() {
           <Button
             type="button"
             onClick={() => navigate("/shipments/create")}
-            className="h-10 rounded-md px-4 font-semibold"
+            className="rounded-md font-semibold"
           >
             <Plus size={16} />
             <span>Create Shipment</span>

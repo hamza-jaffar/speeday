@@ -357,7 +357,7 @@ export function CreateApiKeyDialog({
                     type="button"
                     variant="outline"
                     onClick={() => void handleCopySecret()}
-                    className="shrink-0 gap-1.5"
+                    className="shrink-0"
                   >
                     {copied ? (
                       <>

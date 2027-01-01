@@ -208,7 +208,7 @@ export default function SettlementDetailPage() {
             type="button"
             variant="outline"
             onClick={handlePrintStatement}
-            className="h-9 rounded-md"
+            className="rounded-md"
           >
             <Printer size={15} />
             <span>Print Statement</span>
@@ -219,7 +219,7 @@ export default function SettlementDetailPage() {
               variant="outline"
               disabled={busy}
               onClick={() => setConfirmCancel(true)}
-              className="h-9 rounded-md text-amber-700 hover:text-amber-800"
+              className="rounded-md text-amber-700 hover:text-amber-800"
             >
               <XCircle size={15} />
               <span>Cancel Settlement</span>

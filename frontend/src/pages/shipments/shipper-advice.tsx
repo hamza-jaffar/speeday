@@ -199,7 +199,6 @@ export default function ShipperAdvicePage() {
             size="sm"
             disabled={syncing}
             onClick={() => void handleSync()}
-            className="h-9 rounded-lg"
           >
             {syncing ? (
               <LoaderCircle size={14} className="animate-spin" />
@@ -314,7 +313,7 @@ export default function ShipperAdvicePage() {
                   setOverdueOnly((v) => !v);
                   setPage(1);
                 }}
-                className="h-10 shrink-0 gap-1.5 rounded-md px-4 text-xs"
+                className="shrink-0 rounded-md text-xs"
               >
                 <AlertTriangle size={14} />
                 <span>Overdue Only</span>

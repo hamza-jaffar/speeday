@@ -74,7 +74,6 @@ export default function DashboardPage() {
             size="sm"
             onClick={() => void fetchDashboard(range, true)}
             disabled={loading || refreshing}
-            className="h-9 rounded-lg"
           >
             <RefreshCw
               size={14}
@@ -85,7 +84,6 @@ export default function DashboardPage() {
           <Button
             variant="outline"
             size="sm"
-            className="h-9 rounded-lg"
             render={<Link to="/shipments/pickups" />}
           >
             <Truck size={14} />
@@ -93,7 +91,6 @@ export default function DashboardPage() {
           </Button>
           <Button
             size="sm"
-            className="h-9 rounded-lg"
             render={<Link to="/shipments/create" />}
           >
             <Plus size={14} />

@@ -166,7 +166,6 @@ export default function CodCollectionsPage() {
             variant="outline"
             size="sm"
             onClick={handleExport}
-            className="h-9 rounded-lg"
           >
             <Download size={14} />
             <span>Export CSV</span>
@@ -176,7 +175,6 @@ export default function CodCollectionsPage() {
             size="sm"
             disabled={syncing}
             onClick={() => void handleSync()}
-            className="h-9 rounded-lg"
           >
             {syncing ? (
               <LoaderCircle size={14} className="animate-spin" />

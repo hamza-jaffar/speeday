@@ -166,7 +166,7 @@ export default function PickupAddressForm({
             type="button"
             variant="outline"
             onClick={onCancel}
-            className="h-10 rounded-md px-4"
+            className="rounded-md"
           >
             Cancel
           </Button>
@@ -174,7 +174,7 @@ export default function PickupAddressForm({
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-10 rounded-md px-5 font-semibold"
+          className="rounded-md font-semibold"
         >
           {isSubmitting && <LoaderCircle size={16} className="animate-spin" />}
           <span>{isEditing ? "Save Changes" : "Add Pickup Address"}</span>

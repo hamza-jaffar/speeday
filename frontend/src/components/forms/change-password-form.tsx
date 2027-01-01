@@ -91,7 +91,7 @@ export default function ChangePasswordForm() {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-10 rounded-md px-5 font-semibold"
+          className="rounded-md font-semibold"
         >
           {isSubmitting ? (
             <LoaderCircle size={16} className="animate-spin" />

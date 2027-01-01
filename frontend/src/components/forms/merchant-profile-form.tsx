@@ -209,7 +209,7 @@ export default function MerchantProfileForm({
           <Button
             type="submit"
             disabled={isSubmitting || !isDirty}
-            className="h-11 w-full rounded-xl sm:w-auto sm:px-6"
+            className="w-full sm:w-auto"
           >
             {isSubmitting ? (
               <LoaderCircle size={16} className="animate-spin" />

@@ -323,7 +323,7 @@ export default function ApiKeysPage() {
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                className="h-8 gap-1.5 border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                className="h-8 border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
                                 onClick={() => setRevokeTarget(apiKey)}
                               >
                                 <ShieldBan size={13} />
