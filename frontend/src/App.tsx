@@ -25,6 +25,7 @@ import DeliveryPerformancePage from "@/pages/reports/delivery-performance";
 import RtoReportsPage from "@/pages/reports/rto-reports";
 import ShipmentReportsPage from "@/pages/reports/shipment-reports";
 import BulkUploadPage from "@/pages/shipments/bulk-upload";
+import LoadSheetsPage from "@/pages/shipments/load-sheets";
 import PickupRequestsPage from "@/pages/shipments/pickup-requests";
 import ShipmentCreatePage from "@/pages/shipments/shipment-create";
 import ShipmentDetailPage from "@/pages/shipments/shipment-detail";
@@ -64,6 +65,10 @@ export default function App() {
                 <Route
                   path="/shipments/pickups"
                   element={<PickupRequestsPage />}
+                />
+                <Route
+                  path="/shipments/load-sheets"
+                  element={<LoadSheetsPage />}
                 />
                 <Route
                   path="/shipments/returns"

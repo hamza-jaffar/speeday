@@ -50,6 +50,10 @@ const navMain: NavMainItem[] = [
         url: "/shipments/pickups",
       },
       {
+        title: "Load Sheets",
+        url: "/shipments/load-sheets",
+      },
+      {
         title: "Returns",
         url: "/shipments/returns",
       },

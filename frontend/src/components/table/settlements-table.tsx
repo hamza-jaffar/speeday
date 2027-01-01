@@ -65,12 +65,19 @@ export function SettlementsTable({
       },
       {
         accessorKey: "total_shipments",
-        header: "Shipments",
-        cell: ({ row }) => (
-          <span className="text-xs font-medium tabular-nums">
-            {row.original.total_shipments}
-          </span>
-        ),
+        header: "Txns / Shipments",
+        cell: ({ row }) => {
+          const s = row.original;
+          return (
+            <span className="text-xs font-medium tabular-nums">
+              {s.transaction_count ?? s.total_shipments} txn
+              <span className="text-muted-foreground">
+                {" "}
+                ({s.total_shipments})
+              </span>
+            </span>
+          );
+        },
       },
       {
         accessorKey: "gross_cod_amount",
@@ -80,6 +87,27 @@ export function SettlementsTable({
             {formatMoney(row.original.gross_cod_amount, row.original.currency)}
           </span>
         ),
+      },
+      {
+        id: "deductions",
+        header: "Charges / Adj",
+        cell: ({ row }) => {
+          const s = row.original;
+          const totalDeductions = s.shipping_charges + s.other_charges;
+          return (
+            <div className="text-xs tabular-nums">
+              <div className="text-rose-600">
+                -{formatMoney(totalDeductions, s.currency)}
+              </div>
+              {s.adjustments !== 0 && (
+                <div className="text-[11px] text-muted-foreground">
+                  Adj: {s.adjustments >= 0 ? "+" : ""}
+                  {formatMoney(s.adjustments, s.currency)}
+                </div>
+              )}
+            </div>
+          );
+        },
       },
       {
         accessorKey: "net_payable_amount",
@@ -105,11 +133,17 @@ export function SettlementsTable({
         header: "Requested / Paid",
         cell: ({ row }) => {
           const s = row.original;
-          const dateVal = s.paid_at ?? s.requested_at ?? s.created_at;
           return (
-            <span className="text-xs text-muted-foreground">
-              {new Date(dateVal).toLocaleDateString()}
-            </span>
+            <div className="text-xs text-muted-foreground">
+              <div>
+                {new Date(s.requested_at ?? s.created_at).toLocaleDateString()}
+              </div>
+              {s.paid_at && (
+                <div className="text-[11px] text-emerald-700">
+                  Paid: {new Date(s.paid_at).toLocaleDateString()}
+                </div>
+              )}
+            </div>
           );
         },
       },

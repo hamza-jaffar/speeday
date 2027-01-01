@@ -2,11 +2,13 @@ import { apiClient } from "@/lib/axios";
 import type { ApiResponse } from "@/types/auth";
 import type {
   BankAccount,
+  CodCollectionDetailResponse,
   CodCollectionsResponse,
   FinanceOverviewResponse,
   FinancialTransaction,
   Settlement,
   SettlementDetailResponse,
+  SettlementPreviewResponse,
   SettlementsResponse,
   TransactionsResponse,
 } from "@/types/finance";
@@ -96,6 +98,13 @@ export const financeService = {
     return data.data;
   },
 
+  async getCodCollectionById(id: number): Promise<CodCollectionDetailResponse> {
+    const { data } = await apiClient.get<
+      ApiResponse<CodCollectionDetailResponse>
+    >("/finance/cod-collections/show", { params: { id } });
+    return data.data;
+  },
+
   async syncCodCollections(): Promise<{
     synced_count: number;
     collected_transactions_created: number;
@@ -134,6 +143,15 @@ export const financeService = {
       ApiResponse<{ transactions: FinancialTransaction[] }>
     >("/finance/transactions/settleable");
     return data.data.transactions;
+  },
+
+  async previewSettlement(
+    params: { period_start?: string; period_end?: string } = {},
+  ): Promise<SettlementPreviewResponse> {
+    const { data } = await apiClient.get<
+      ApiResponse<SettlementPreviewResponse>
+    >("/finance/settlements/preview", { params });
+    return data.data;
   },
 
   // Settlements

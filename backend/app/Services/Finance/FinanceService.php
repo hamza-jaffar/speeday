@@ -313,8 +313,9 @@ class FinanceService
 
         if (!empty($filters['search'])) {
             $searchVal = '%' . trim((string) $filters['search']) . '%';
-            $where[] = '(s.tracking_number LIKE :s_tn OR s.receiver_name LIKE :s_rn OR s.delivery_city LIKE :s_dc OR cc.courier_reference LIKE :s_cr)';
+            $where[] = '(s.tracking_number LIKE :s_tn OR s.order_reference LIKE :s_or OR s.receiver_name LIKE :s_rn OR s.delivery_city LIKE :s_dc OR cc.courier_reference LIKE :s_cr)';
             $params['s_tn'] = $searchVal;
+            $params['s_or'] = $searchVal;
             $params['s_rn'] = $searchVal;
             $params['s_dc'] = $searchVal;
             $params['s_cr'] = $searchVal;
@@ -338,7 +339,15 @@ class FinanceService
                     s.delivery_city,
                     s.status AS shipment_status,
                     s.currency,
-                    s.created_at AS shipment_created_at
+                    s.total_charges,
+                    s.shipping_charges,
+                    s.fuel_charges,
+                    s.other_charges,
+                    s.created_at AS shipment_created_at,
+                    (SELECT MIN(se.event_time)
+                     FROM shipment_events se
+                     WHERE se.shipment_id = s.id AND se.merchant_id = s.merchant_id AND se.status = 'delivered'
+                    ) AS shipment_delivered_at
                 FROM cod_collections cc
                 INNER JOIN shipments s ON s.id = cc.shipment_id
                 WHERE {$whereSql}
@@ -368,8 +377,64 @@ class FinanceService
     }
 
     /**
-     * Initialize cod_collections rows (and available ledger entries for delivered COD)
-     * from actual merchant COD shipments that have not been synced yet.
+     * Fetch a single COD collection record strictly scoped to the authenticated merchant,
+     * including shipment delivery timestamp and linked ledger transactions.
+     */
+    public function getCodCollectionById(int $merchantId, int $id): ?array
+    {
+        $row = $this->db->fetchOne(
+            "SELECT
+                cc.*,
+                s.tracking_number,
+                s.order_reference,
+                s.receiver_name,
+                s.receiver_phone,
+                s.delivery_city,
+                s.status AS shipment_status,
+                s.currency,
+                s.total_charges,
+                s.shipping_charges,
+                s.fuel_charges,
+                s.other_charges,
+                s.created_at AS shipment_created_at,
+                (SELECT MIN(se.event_time)
+                 FROM shipment_events se
+                 WHERE se.shipment_id = s.id AND se.merchant_id = s.merchant_id AND se.status = 'delivered'
+                ) AS shipment_delivered_at
+             FROM cod_collections cc
+             INNER JOIN shipments s ON s.id = cc.shipment_id
+             WHERE cc.id = ? AND cc.merchant_id = ?
+             LIMIT 1",
+            [$id, $merchantId]
+        );
+
+        if ($row === null) {
+            return null;
+        }
+
+        $transactions = $this->db->fetchAll(
+            'SELECT ft.*, s.tracking_number, st.settlement_reference
+             FROM financial_transactions ft
+             LEFT JOIN shipments s ON s.id = ft.shipment_id
+             LEFT JOIN settlements st ON st.id = ft.settlement_id
+             WHERE ft.cod_collection_id = ? AND ft.merchant_id = ?
+             ORDER BY ft.transaction_date ASC, ft.id ASC',
+            [$id, $merchantId]
+        );
+
+        return [
+            'collection' => $this->formatCodCollection($row),
+            'transactions' => array_map([$this, 'formatTransaction'], $transactions),
+        ];
+    }
+
+    /**
+     * Initialize pending cod_collections rows from merchant COD shipments that do not yet
+     * have a collection record.
+     *
+     * IMPORTANT: Delivered shipment status NEVER automatically marks COD as collected
+     * or creates available financial transactions. Collection confirmation must occur
+     * independently through trusted courier/backend operations.
      *
      * @throws Throwable
      */
@@ -389,17 +454,11 @@ class FinanceService
             );
 
             $createdCount = 0;
-            $collectedCount = 0;
 
             foreach ($shipments as $s) {
-                $isDelivered = $s['status'] === 'delivered';
-                $isFailed = in_array($s['status'], ['returned', 'delivery_failed'], true);
+                $expectedMinor = $this->toMinor($s['cod_amount']);
 
-                $status = $isDelivered ? 'collected' : ($isFailed ? 'failed' : 'pending');
-                $expected = round((float) $s['cod_amount'], 2);
-                $collected = $isDelivered ? $expected : 0.00;
-
-                $codId = (int) $db->insert(
+                $db->insert(
                     'INSERT INTO cod_collections (
                         merchant_id, shipment_id, expected_amount, collected_amount,
                         status, collected_at, remarks
@@ -407,66 +466,404 @@ class FinanceService
                     [
                         $merchantId,
                         (int) $s['id'],
-                        $expected,
-                        $collected,
-                        $status,
-                        $isDelivered ? $s['updated_at'] : null,
-                        'Synced from shipment ' . $s['tracking_number'],
+                        $this->fromMinor($expectedMinor),
+                        '0.00',
+                        'pending',
+                        null,
+                        'Initialized as pending from shipment ' . $s['tracking_number'],
                     ]
                 );
                 $createdCount++;
-
-                if ($isDelivered && $collected > 0) {
-                    $db->insert(
-                        'INSERT INTO financial_transactions (
-                            merchant_id, shipment_id, cod_collection_id, transaction_reference,
-                            transaction_type, direction, amount, currency, status, description, transaction_date
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                        [
-                            $merchantId,
-                            (int) $s['id'],
-                            $codId,
-                            $this->generateReference('TXN'),
-                            'cod_collection',
-                            'credit',
-                            $collected,
-                            $s['currency'] ?: 'PKR',
-                            'available',
-                            'COD collected for shipment ' . $s['tracking_number'],
-                            $s['updated_at'],
-                        ]
-                    );
-                    $collectedCount++;
-                }
-
-                $shippingCharge = round((float) $s['total_charges'], 2);
-                if ($shippingCharge > 0 && $isDelivered) {
-                    $db->insert(
-                        'INSERT INTO financial_transactions (
-                            merchant_id, shipment_id, cod_collection_id, transaction_reference,
-                            transaction_type, direction, amount, currency, status, description, transaction_date
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                        [
-                            $merchantId,
-                            (int) $s['id'],
-                            $codId,
-                            $this->generateReference('TXN'),
-                            'shipping_charge',
-                            'debit',
-                            $shippingCharge,
-                            $s['currency'] ?: 'PKR',
-                            'available',
-                            'Courier charges for shipment ' . $s['tracking_number'],
-                            $s['updated_at'],
-                        ]
-                    );
-                }
             }
 
             return [
                 'synced_count' => $createdCount,
-                'collected_transactions_created' => $collectedCount,
+                'collected_transactions_created' => 0,
             ];
+        });
+    }
+
+    /**
+     * TRUSTED BACKEND OPERATION ONLY — Do NOT expose directly to merchant HTTP routes.
+     * Confirm full or partial COD collection for a shipment and atomically post immutable
+     * ledger entries (`cod_collection` credit, `shipping_charge` debit, `other_charge` debit).
+     *
+     * @throws Throwable
+     */
+    public function confirmCodCollection(
+        int $codCollectionId,
+        string|int|float $collectedAmount,
+        ?string $courierReference = null,
+        ?string $remarks = null,
+        ?string $collectedAt = null
+    ): array {
+        $collectedMinor = $this->toMinor($collectedAmount);
+        if ($collectedMinor <= 0) {
+            throw new DomainException('Collected amount must be greater than zero.', 422);
+        }
+
+        return $this->db->transaction(function (Database $db) use (
+            $codCollectionId,
+            $collectedMinor,
+            $courierReference,
+            $remarks,
+            $collectedAt
+        ) {
+            $cc = $db->fetchOne(
+                'SELECT cc.*, s.tracking_number, s.currency, s.shipping_charges, s.fuel_charges, s.other_charges, s.total_charges
+                 FROM cod_collections cc
+                 INNER JOIN shipments s ON s.id = cc.shipment_id
+                 WHERE cc.id = ?
+                 FOR UPDATE',
+                [$codCollectionId]
+            );
+
+            if ($cc === null) {
+                throw new DomainException('COD collection record not found.', 404);
+            }
+
+            if (in_array((string) $cc['status'], ['collected', 'reversed'], true)) {
+                throw new DomainException(
+                    "COD collection is already {$cc['status']} and cannot be confirmed again.",
+                    422
+                );
+            }
+
+            if ((string) $cc['status'] === 'failed') {
+                throw new DomainException(
+                    'Cannot confirm a failed COD collection directly.',
+                    422
+                );
+            }
+
+            $expectedMinor = $this->toMinor($cc['expected_amount']);
+            $alreadyCollectedMinor = $this->toMinor($cc['collected_amount']);
+            $newTotalCollectedMinor = $alreadyCollectedMinor + $collectedMinor;
+
+            if ($newTotalCollectedMinor > $expectedMinor) {
+                throw new DomainException(
+                    sprintf(
+                        'Collected amount (%s) exceeds expected COD amount (%s).',
+                        $this->fromMinor($newTotalCollectedMinor),
+                        $this->fromMinor($expectedMinor)
+                    ),
+                    422
+                );
+            }
+
+            $newStatus = $newTotalCollectedMinor === $expectedMinor
+                ? 'collected'
+                : 'partially_collected';
+            $timestamp = $collectedAt ?? date('Y-m-d H:i:s');
+            $merchantId = (int) $cc['merchant_id'];
+            $shipmentId = (int) $cc['shipment_id'];
+            $currency = !empty($cc['currency']) ? (string) $cc['currency'] : 'PKR';
+
+            $db->execute(
+                'UPDATE cod_collections
+                 SET collected_amount = ?,
+                     status = ?,
+                     courier_reference = COALESCE(?, courier_reference),
+                     collected_at = ?,
+                     verified_at = NOW(),
+                     remarks = COALESCE(?, remarks)
+                 WHERE id = ?',
+                [
+                    $this->fromMinor($newTotalCollectedMinor),
+                    $newStatus,
+                    $this->nullableTrim($courierReference),
+                    $timestamp,
+                    $this->nullableTrim($remarks),
+                    $codCollectionId,
+                ]
+            );
+
+            // Prevent duplicate COD credit for the exact same collection confirmation
+            $creditRef = $this->generateReference('TXN');
+            $db->insert(
+                'INSERT INTO financial_transactions (
+                    merchant_id, shipment_id, cod_collection_id, transaction_reference,
+                    transaction_type, direction, amount, currency, status, description,
+                    external_reference, transaction_date
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [
+                    $merchantId,
+                    $shipmentId,
+                    $codCollectionId,
+                    $creditRef,
+                    'cod_collection',
+                    'credit',
+                    $this->fromMinor($collectedMinor),
+                    $currency,
+                    'available',
+                    sprintf(
+                        'COD %s for shipment %s',
+                        $newStatus === 'collected' ? 'collected' : 'partially collected',
+                        $cc['tracking_number']
+                    ),
+                    $this->nullableTrim($courierReference),
+                    $timestamp,
+                ]
+            );
+
+            // Post shipping & other charge debits ONCE per COD collection (never duplicate on 2nd partial collection)
+            $existingShippingDebit = $db->fetchOne(
+                "SELECT id FROM financial_transactions
+                 WHERE cod_collection_id = ? AND transaction_type = 'shipping_charge'
+                 LIMIT 1",
+                [$codCollectionId]
+            );
+            $shippingMinor = $this->toMinor($cc['shipping_charges']) + $this->toMinor($cc['fuel_charges']);
+            $otherMinor = $this->toMinor($cc['other_charges']);
+
+            if ($existingShippingDebit === null && $shippingMinor > 0) {
+                $db->insert(
+                    'INSERT INTO financial_transactions (
+                        merchant_id, shipment_id, cod_collection_id, transaction_reference,
+                        transaction_type, direction, amount, currency, status, description,
+                        external_reference, transaction_date
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    [
+                        $merchantId,
+                        $shipmentId,
+                        $codCollectionId,
+                        $this->generateReference('TXN'),
+                        'shipping_charge',
+                        'debit',
+                        $this->fromMinor($shippingMinor),
+                        $currency,
+                        'available',
+                        'Shipping charges for shipment ' . $cc['tracking_number'],
+                        $this->nullableTrim($courierReference),
+                        $timestamp,
+                    ]
+                );
+            }
+
+            $existingOtherDebit = $db->fetchOne(
+                "SELECT id FROM financial_transactions
+                 WHERE cod_collection_id = ? AND transaction_type = 'other_charge'
+                 LIMIT 1",
+                [$codCollectionId]
+            );
+            if ($existingOtherDebit === null && $otherMinor > 0) {
+                $db->insert(
+                    'INSERT INTO financial_transactions (
+                        merchant_id, shipment_id, cod_collection_id, transaction_reference,
+                        transaction_type, direction, amount, currency, status, description,
+                        external_reference, transaction_date
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    [
+                        $merchantId,
+                        $shipmentId,
+                        $codCollectionId,
+                        $this->generateReference('TXN'),
+                        'other_charge',
+                        'debit',
+                        $this->fromMinor($otherMinor),
+                        $currency,
+                        'available',
+                        'Other charges for shipment ' . $cc['tracking_number'],
+                        $this->nullableTrim($courierReference),
+                        $timestamp,
+                    ]
+                );
+            }
+
+            return $this->getCodCollectionById($merchantId, $codCollectionId);
+        });
+    }
+
+    /**
+     * TRUSTED BACKEND OPERATION ONLY — Do NOT expose directly to merchant HTTP routes.
+     * Reverse a confirmed COD collection using immutable offsetting reversal entries.
+     *
+     * @throws Throwable
+     */
+    public function reverseCodCollection(int $codCollectionId, string $remarks): array
+    {
+        return $this->db->transaction(function (Database $db) use ($codCollectionId, $remarks) {
+            $cc = $db->fetchOne(
+                'SELECT cc.*, s.tracking_number, s.currency
+                 FROM cod_collections cc
+                 INNER JOIN shipments s ON s.id = cc.shipment_id
+                 WHERE cc.id = ?
+                 FOR UPDATE',
+                [$codCollectionId]
+            );
+
+            if ($cc === null) {
+                throw new DomainException('COD collection record not found.', 404);
+            }
+
+            if (!in_array((string) $cc['status'], ['collected', 'partially_collected'], true)) {
+                throw new DomainException('Only collected or partially collected COD records can be reversed.', 422);
+            }
+
+            $merchantId = (int) $cc['merchant_id'];
+            $shipmentId = (int) $cc['shipment_id'];
+            $currency = !empty($cc['currency']) ? (string) $cc['currency'] : 'PKR';
+
+            $settledTx = $db->fetchOne(
+                "SELECT id FROM financial_transactions
+                 WHERE cod_collection_id = ? AND status = 'settled'
+                 LIMIT 1",
+                [$codCollectionId]
+            );
+            if ($settledTx !== null) {
+                throw new DomainException('Cannot reverse a COD collection whose transactions are already settled.', 422);
+            }
+
+            $originalTxs = $db->fetchAll(
+                "SELECT * FROM financial_transactions
+                 WHERE cod_collection_id = ? AND status = 'available' AND transaction_type != 'reversal'",
+                [$codCollectionId]
+            );
+
+            foreach ($originalTxs as $tx) {
+                $offsetDirection = $tx['direction'] === 'credit' ? 'debit' : 'credit';
+                $db->insert(
+                    'INSERT INTO financial_transactions (
+                        merchant_id, shipment_id, cod_collection_id, transaction_reference,
+                        transaction_type, direction, amount, currency, status, description,
+                        external_reference, transaction_date
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+                    [
+                        $merchantId,
+                        $shipmentId,
+                        $codCollectionId,
+                        $this->generateReference('REV'),
+                        'reversal',
+                        $offsetDirection,
+                        $this->fromMinor($this->toMinor($tx['amount'])),
+                        $currency,
+                        'reversed',
+                        'Reversal of ' . $tx['transaction_reference'] . ': ' . trim($remarks),
+                        $tx['transaction_reference'],
+                    ]
+                );
+
+                $db->execute(
+                    "UPDATE financial_transactions SET status = 'reversed' WHERE id = ?",
+                    [(int) $tx['id']]
+                );
+            }
+
+            $db->execute(
+                "UPDATE cod_collections SET status = 'reversed', remarks = ? WHERE id = ?",
+                [trim($remarks), $codCollectionId]
+            );
+
+            return $this->getCodCollectionById($merchantId, $codCollectionId);
+        });
+    }
+
+    /**
+     * TRUSTED BACKEND OPERATION ONLY — Do NOT expose directly to merchant HTTP routes.
+     * Transition a settlement through processing, paid, or failed states.
+     *
+     * @throws Throwable
+     */
+    public function updateSettlementStatus(
+        int $settlementId,
+        string $newStatus,
+        ?string $paymentReference = null,
+        ?string $failureReason = null,
+        string $source = 'staff'
+    ): array {
+        $allowedTransitions = [
+            'pending' => ['processing', 'failed'],
+            'processing' => ['paid', 'failed'],
+        ];
+
+        return $this->db->transaction(function (Database $db) use (
+            $settlementId,
+            $newStatus,
+            $paymentReference,
+            $failureReason,
+            $source,
+            $allowedTransitions
+        ) {
+            $settlement = $db->fetchOne(
+                'SELECT * FROM settlements WHERE id = ? FOR UPDATE',
+                [$settlementId]
+            );
+
+            if ($settlement === null) {
+                throw new DomainException('Settlement not found.', 404);
+            }
+
+            $currentStatus = (string) $settlement['status'];
+            $allowed = $allowedTransitions[$currentStatus] ?? [];
+            if (!in_array($newStatus, $allowed, true)) {
+                throw new DomainException(
+                    "Invalid settlement status transition from '{$currentStatus}' to '{$newStatus}'.",
+                    422
+                );
+            }
+
+            $merchantId = (int) $settlement['merchant_id'];
+
+            if ($newStatus === 'processing') {
+                $db->execute(
+                    "UPDATE settlements SET status = 'processing', processed_at = NOW() WHERE id = ?",
+                    [$settlementId]
+                );
+                $this->recordSettlementEvent(
+                    $db,
+                    $settlementId,
+                    $merchantId,
+                    'settlement_processing',
+                    "Settlement {$settlement['settlement_reference']} moved to processing.",
+                    $currentStatus,
+                    'processing',
+                    $source
+                );
+            } elseif ($newStatus === 'paid') {
+                $db->execute(
+                    "UPDATE settlements SET status = 'paid', payment_reference = ?, paid_at = NOW(), processed_at = COALESCE(processed_at, NOW()) WHERE id = ?",
+                    [$this->nullableTrim($paymentReference), $settlementId]
+                );
+                $this->recordSettlementEvent(
+                    $db,
+                    $settlementId,
+                    $merchantId,
+                    'settlement_paid',
+                    "Settlement {$settlement['settlement_reference']} marked as paid."
+                        . ($paymentReference ? " Ref: {$paymentReference}" : ''),
+                    $currentStatus,
+                    'paid',
+                    $source
+                );
+            } elseif ($newStatus === 'failed') {
+                // Return linked transactions to available so they are never stuck as settled
+                $db->execute(
+                    "UPDATE financial_transactions
+                     SET settlement_id = NULL, status = 'available'
+                     WHERE settlement_id = ? AND merchant_id = ?",
+                    [$settlementId, $merchantId]
+                );
+                $db->execute('DELETE FROM settlement_items WHERE settlement_id = ?', [$settlementId]);
+                $db->execute(
+                    "UPDATE settlements SET status = 'failed', failure_reason = ? WHERE id = ?",
+                    [$this->nullableTrim($failureReason), $settlementId]
+                );
+                $this->recordSettlementEvent(
+                    $db,
+                    $settlementId,
+                    $merchantId,
+                    'settlement_failed',
+                    "Settlement {$settlement['settlement_reference']} failed."
+                        . ($failureReason ? " Reason: {$failureReason}" : '')
+                        . ' Linked transactions returned to available balance.',
+                    $currentStatus,
+                    'failed',
+                    $source
+                );
+            }
+
+            $updated = $db->fetchOne('SELECT * FROM settlements WHERE id = ?', [$settlementId]);
+            return $this->loadSettlementDetail($merchantId, $updated);
         });
     }
 
@@ -585,7 +982,7 @@ class FinanceService
     public function listSettleableTransactions(int $merchantId): array
     {
         $rows = $this->db->fetchAll(
-            "SELECT ft.*, s.tracking_number
+            "SELECT ft.*, s.tracking_number, s.order_reference
              FROM financial_transactions ft
              LEFT JOIN shipments s ON s.id = ft.shipment_id
              LEFT JOIN settlement_items si ON si.financial_transaction_id = ft.id
@@ -598,6 +995,120 @@ class FinanceService
         );
 
         return array_map([$this, 'formatTransaction'], $rows);
+    }
+
+    /**
+     * Backend-calculated settlement preview for a merchant and optional date range.
+     * Uses exact integer-paisa math and returns shipment-grouped rows for display.
+     */
+    public function previewSettlement(int $merchantId, array $filters = []): array
+    {
+        $sql = "SELECT ft.*, s.tracking_number, s.order_reference
+                FROM financial_transactions ft
+                LEFT JOIN shipments s ON s.id = ft.shipment_id
+                LEFT JOIN settlement_items si ON si.financial_transaction_id = ft.id
+                WHERE ft.merchant_id = :merchant_id
+                  AND ft.status = 'available'
+                  AND ft.settlement_id IS NULL
+                  AND si.id IS NULL";
+
+        $params = ['merchant_id' => $merchantId];
+
+        if (!empty($filters['period_start'])) {
+            $sql .= ' AND DATE(ft.transaction_date) >= :period_start';
+            $params['period_start'] = $filters['period_start'];
+        }
+
+        if (!empty($filters['period_end'])) {
+            $sql .= ' AND DATE(ft.transaction_date) <= :period_end';
+            $params['period_end'] = $filters['period_end'];
+        }
+
+        $sql .= ' ORDER BY ft.transaction_date ASC, ft.id ASC';
+
+        $rows = $this->db->fetchAll($sql, $params);
+
+        $grossCodMinor = 0;
+        $shippingMinor = 0;
+        $otherMinor = 0;
+        $adjustmentsMinor = 0;
+        $grouped = [];
+
+        foreach ($rows as $tx) {
+            $amountMinor = $this->toMinor($tx['amount']);
+            $signedMinor = $tx['direction'] === 'credit' ? $amountMinor : -$amountMinor;
+
+            $groupKey = $tx['shipment_id'] !== null
+                ? 'ship_' . $tx['shipment_id']
+                : 'tx_' . $tx['id'];
+
+            if (!isset($grouped[$groupKey])) {
+                $grouped[$groupKey] = [
+                    'shipment_id' => $tx['shipment_id'] !== null ? (int) $tx['shipment_id'] : null,
+                    'tracking_number' => $tx['tracking_number'] ?? null,
+                    'order_reference' => $tx['order_reference'] ?? null,
+                    'transaction_date' => substr((string) $tx['transaction_date'], 0, 10),
+                    'cod_minor' => 0,
+                    'shipping_minor' => 0,
+                    'other_minor' => 0,
+                    'adjustment_minor' => 0,
+                    'net_minor' => 0,
+                    'transaction_ids' => [],
+                ];
+            }
+
+            switch ($tx['transaction_type']) {
+                case 'cod_collection':
+                    $grossCodMinor += $amountMinor;
+                    $grouped[$groupKey]['cod_minor'] += $amountMinor;
+                    break;
+                case 'shipping_charge':
+                    $shippingMinor += $amountMinor;
+                    $grouped[$groupKey]['shipping_minor'] += $amountMinor;
+                    break;
+                case 'other_charge':
+                    $otherMinor += $amountMinor;
+                    $grouped[$groupKey]['other_minor'] += $amountMinor;
+                    break;
+                default:
+                    $adjustmentsMinor += $signedMinor;
+                    $grouped[$groupKey]['adjustment_minor'] += $signedMinor;
+                    break;
+            }
+
+            $grouped[$groupKey]['net_minor'] += $signedMinor;
+            $grouped[$groupKey]['transaction_ids'][] = (int) $tx['id'];
+        }
+
+        $netPayableMinor = $grossCodMinor - $shippingMinor - $otherMinor + $adjustmentsMinor;
+
+        $items = [];
+        foreach ($grouped as $g) {
+            $items[] = [
+                'shipment_id' => $g['shipment_id'],
+                'tracking_number' => $g['tracking_number'],
+                'order_reference' => $g['order_reference'],
+                'transaction_date' => $g['transaction_date'],
+                'cod_amount' => (float) $this->fromMinor($g['cod_minor']),
+                'shipping_charges' => (float) $this->fromMinor($g['shipping_minor']),
+                'other_charges' => (float) $this->fromMinor($g['other_minor']),
+                'adjustments' => (float) $this->fromMinor($g['adjustment_minor']),
+                'net_amount' => (float) $this->fromMinor($g['net_minor']),
+                'transaction_ids' => $g['transaction_ids'],
+            ];
+        }
+
+        return [
+            'transaction_count' => count($rows),
+            'shipment_count' => count($grouped),
+            'gross_cod_amount' => (float) $this->fromMinor($grossCodMinor),
+            'shipping_charges' => (float) $this->fromMinor($shippingMinor),
+            'other_charges' => (float) $this->fromMinor($otherMinor),
+            'adjustments' => (float) $this->fromMinor($adjustmentsMinor),
+            'net_payable_amount' => (float) $this->fromMinor($netPayableMinor),
+            'currency' => 'PKR',
+            'items' => $items,
+        ];
     }
 
     // -------------------------------------------------------------------------
@@ -643,9 +1154,12 @@ class FinanceService
         $countStmt->execute($params);
         $total = (int) $countStmt->fetchColumn();
 
-        $sql = "SELECT * FROM settlements
+        $sql = "SELECT
+                    st.*,
+                    (SELECT COUNT(*) FROM settlement_items si WHERE si.settlement_id = st.id) AS transaction_count
+                FROM settlements st
                 WHERE {$whereSql}
-                ORDER BY created_at DESC, id DESC
+                ORDER BY st.created_at DESC, st.id DESC
                 LIMIT :limit OFFSET :offset";
 
         $stmt = $pdo->prepare($sql);
@@ -806,30 +1320,30 @@ class FinanceService
                 throw new DomainException('No available transactions found to include in this settlement.', 422);
             }
 
-            $grossCod = 0.0;
-            $shippingCharges = 0.0;
-            $otherCharges = 0.0;
-            $adjustments = 0.0;
+            $grossCodMinor = 0;
+            $shippingChargesMinor = 0;
+            $otherChargesMinor = 0;
+            $adjustmentsMinor = 0;
             $shipmentIds = [];
             $minDate = null;
             $maxDate = null;
 
             foreach ($transactions as $tx) {
-                $amount = (float) $tx['amount'];
-                $signed = $tx['direction'] === 'credit' ? $amount : -$amount;
+                $amountMinor = $this->toMinor($tx['amount']);
+                $signedMinor = $tx['direction'] === 'credit' ? $amountMinor : -$amountMinor;
 
                 switch ($tx['transaction_type']) {
                     case 'cod_collection':
-                        $grossCod += $amount;
+                        $grossCodMinor += $amountMinor;
                         break;
                     case 'shipping_charge':
-                        $shippingCharges += $amount;
+                        $shippingChargesMinor += $amountMinor;
                         break;
                     case 'other_charge':
-                        $otherCharges += $amount;
+                        $otherChargesMinor += $amountMinor;
                         break;
                     default:
-                        $adjustments += $signed;
+                        $adjustmentsMinor += $signedMinor;
                         break;
                 }
 
@@ -846,14 +1360,15 @@ class FinanceService
                 }
             }
 
-            $netPayable = round($grossCod - $shippingCharges - $otherCharges + $adjustments, 2);
-            if ($netPayable <= 0) {
+            $netPayableMinor = $grossCodMinor - $shippingChargesMinor - $otherChargesMinor + $adjustmentsMinor;
+            if ($netPayableMinor <= 0) {
                 throw new DomainException(
                     'Net payable settlement amount must be greater than zero.',
                     422
                 );
             }
 
+            $netPayableStr = $this->fromMinor($netPayableMinor);
             $reference = $this->generateReference('STL');
             $maskedAccount = $this->maskAccountNumber((string) $bank['account_number']);
 
@@ -874,11 +1389,11 @@ class FinanceService
                     'bank_account_id' => (int) $bank['id'],
                     'settlement_reference' => $reference,
                     'total_shipments' => count($shipmentIds),
-                    'gross_cod_amount' => round($grossCod, 2),
-                    'shipping_charges' => round($shippingCharges, 2),
-                    'other_charges' => round($otherCharges, 2),
-                    'adjustments' => round($adjustments, 2),
-                    'net_payable_amount' => $netPayable,
+                    'gross_cod_amount' => $this->fromMinor($grossCodMinor),
+                    'shipping_charges' => $this->fromMinor($shippingChargesMinor),
+                    'other_charges' => $this->fromMinor($otherChargesMinor),
+                    'adjustments' => $this->fromMinor($adjustmentsMinor),
+                    'net_payable_amount' => $netPayableStr,
                     'currency' => 'PKR',
                     'status' => 'pending',
                     'bank_name' => $bank['bank_name'],
@@ -897,7 +1412,7 @@ class FinanceService
                     [
                         $settlementId,
                         (int) $tx['id'],
-                        round((float) $tx['amount'], 2),
+                        $this->fromMinor($this->toMinor($tx['amount'])),
                     ]
                 );
 
@@ -913,10 +1428,10 @@ class FinanceService
                 $merchantId,
                 'settlement_requested',
                 sprintf(
-                    'Settlement %s requested for %s %.2f (%d transaction(s)).',
+                    'Settlement %s requested for %s %s (%d transaction(s)).',
                     $reference,
                     'PKR',
-                    $netPayable,
+                    $netPayableStr,
                     count($transactions)
                 ),
                 null,
@@ -1144,6 +1659,10 @@ class FinanceService
 
     private function formatCodCollection(array $row): array
     {
+        $expectedMinor = $this->toMinor($row['expected_amount']);
+        $collectedMinor = $this->toMinor($row['collected_amount']);
+        $remainingMinor = max(0, $expectedMinor - $collectedMinor);
+
         return [
             'id' => (int) $row['id'],
             'merchant_id' => (int) $row['merchant_id'],
@@ -1151,10 +1670,13 @@ class FinanceService
             'tracking_number' => $row['tracking_number'] ?? null,
             'order_reference' => $row['order_reference'] ?? null,
             'receiver_name' => $row['receiver_name'] ?? null,
+            'receiver_phone' => $row['receiver_phone'] ?? null,
             'delivery_city' => $row['delivery_city'] ?? null,
             'shipment_status' => $row['shipment_status'] ?? null,
-            'expected_amount' => round((float) $row['expected_amount'], 2),
-            'collected_amount' => round((float) $row['collected_amount'], 2),
+            'shipment_delivered_at' => $row['shipment_delivered_at'] ?? null,
+            'expected_amount' => (float) $this->fromMinor($expectedMinor),
+            'collected_amount' => (float) $this->fromMinor($collectedMinor),
+            'remaining_amount' => (float) $this->fromMinor($remainingMinor),
             'currency' => $row['currency'] ?? 'PKR',
             'status' => $row['status'],
             'courier_reference' => $row['courier_reference'],
@@ -1197,17 +1719,18 @@ class FinanceService
             'bank_account_id' => $row['bank_account_id'] !== null ? (int) $row['bank_account_id'] : null,
             'settlement_reference' => $row['settlement_reference'],
             'total_shipments' => (int) $row['total_shipments'],
-            'gross_cod_amount' => round((float) $row['gross_cod_amount'], 2),
-            'shipping_charges' => round((float) $row['shipping_charges'], 2),
-            'other_charges' => round((float) $row['other_charges'], 2),
-            'adjustments' => round((float) $row['adjustments'], 2),
-            'net_payable_amount' => round((float) $row['net_payable_amount'], 2),
+            'transaction_count' => isset($row['transaction_count']) ? (int) $row['transaction_count'] : 0,
+            'gross_cod_amount' => (float) $this->fromMinor($this->toMinor($row['gross_cod_amount'])),
+            'shipping_charges' => (float) $this->fromMinor($this->toMinor($row['shipping_charges'])),
+            'other_charges' => (float) $this->fromMinor($this->toMinor($row['other_charges'])),
+            'adjustments' => (float) $this->fromMinor($this->toMinor($row['adjustments'])),
+            'net_payable_amount' => (float) $this->fromMinor($this->toMinor($row['net_payable_amount'])),
             'currency' => $row['currency'] ?? 'PKR',
             'status' => $row['status'],
             'bank_name' => $row['bank_name'],
             'account_title' => $row['account_title'],
             'account_number_masked' => $row['account_number_masked'],
-            'iban' => $row['iban'],
+            'iban_masked' => !empty($row['iban']) ? $this->maskAccountNumber((string) $row['iban']) : null,
             'payment_reference' => $row['payment_reference'],
             'failure_reason' => $row['failure_reason'],
             'period_start' => $row['period_start'],
@@ -1218,6 +1741,42 @@ class FinanceService
             'created_at' => $row['created_at'],
             'updated_at' => $row['updated_at'],
         ];
+    }
+
+    /**
+     * Exact DECIMAL -> integer minor-unit (paisa/cents) conversion with zero float drift.
+     */
+    private function toMinor(string|int|float|null $amount): int
+    {
+        if ($amount === null) {
+            return 0;
+        }
+        $raw = trim((string) $amount);
+        if ($raw === '') {
+            return 0;
+        }
+        $negative = str_starts_with($raw, '-');
+        $unsigned = ltrim($raw, '+-');
+        if (!preg_match('/^\d+(\.\d+)?$/', $unsigned)) {
+            return (int) round(((float) $raw) * 100);
+        }
+        $parts = explode('.', $unsigned, 2);
+        $whole = (int) $parts[0];
+        $fracStr = str_pad(substr($parts[1] ?? '', 0, 2), 2, '0');
+        $minor = ($whole * 100) + (int) $fracStr;
+        return $negative ? -$minor : $minor;
+    }
+
+    /**
+     * Format integer minor units (paisa/cents) back into a canonical DECIMAL(14,2) string.
+     */
+    private function fromMinor(int $minor): string
+    {
+        $sign = $minor < 0 ? '-' : '';
+        $abs = abs($minor);
+        $whole = intdiv($abs, 100);
+        $frac = $abs % 100;
+        return sprintf('%s%d.%02d', $sign, $whole, $frac);
     }
 
     private function maskAccountNumber(string $number): string

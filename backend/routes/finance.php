@@ -19,6 +19,7 @@ return static function (Router $router): void {
 
     // COD collections
     $router->get('/finance/cod-collections', [FinanceController::class, 'listCodCollections'])->middleware(Authenticate::class);
+    $router->get('/finance/cod-collections/show', [FinanceController::class, 'showCodCollection'])->middleware(Authenticate::class);
     $router->post('/finance/cod-collections/sync', [FinanceController::class, 'syncCodCollections'])->middleware(Authenticate::class);
 
     // Financial transactions / ledger
@@ -27,6 +28,7 @@ return static function (Router $router): void {
 
     // Settlements
     $router->get('/finance/settlements', [FinanceController::class, 'listSettlements'])->middleware(Authenticate::class);
+    $router->get('/finance/settlements/preview', [FinanceController::class, 'previewSettlement'])->middleware(Authenticate::class);
     $router->get('/finance/settlements/show', [FinanceController::class, 'showSettlement'])->middleware(Authenticate::class);
     $router->post('/finance/settlements', [FinanceController::class, 'requestSettlement'])->middleware(Authenticate::class);
     $router->post('/finance/settlements/cancel', [FinanceController::class, 'cancelSettlement'])->middleware(Authenticate::class);

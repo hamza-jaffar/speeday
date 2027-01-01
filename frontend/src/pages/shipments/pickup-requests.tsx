@@ -136,7 +136,7 @@ export default function PickupRequestsPage() {
       />
 
       <Card className="gap-0 overflow-hidden rounded-2xl py-0 shadow-[0_6px_20px_rgba(47,37,26,.04)]">
-        <CardHeader className="border-b border-border pb-3">
+        <CardHeader className="border-b border-border p-3!">
           <CardTitle className="text-base">Pickup Request History</CardTitle>
         </CardHeader>
         <CardContent className="p-0">

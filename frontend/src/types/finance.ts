@@ -53,10 +53,13 @@ export interface CodCollection {
   tracking_number: string | null;
   order_reference: string | null;
   receiver_name: string | null;
+  receiver_phone?: string | null;
   delivery_city: string | null;
   shipment_status: string | null;
+  shipment_delivered_at: string | null;
   expected_amount: number;
   collected_amount: number;
+  remaining_amount: number;
   currency: string;
   status: CodCollectionStatus;
   courier_reference: string | null;
@@ -65,6 +68,11 @@ export interface CodCollection {
   remarks: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface CodCollectionDetailResponse {
+  collection: CodCollection;
+  transactions: FinancialTransaction[];
 }
 
 export interface CodSummary {
@@ -117,6 +125,7 @@ export interface Settlement {
   bank_account_id: number | null;
   settlement_reference: string;
   total_shipments: number;
+  transaction_count?: number;
   gross_cod_amount: number;
   shipping_charges: number;
   other_charges: number;
@@ -127,7 +136,7 @@ export interface Settlement {
   bank_name: string | null;
   account_title: string | null;
   account_number_masked: string | null;
-  iban: string | null;
+  iban_masked: string | null;
   payment_reference: string | null;
   failure_reason: string | null;
   period_start: string | null;
@@ -137,6 +146,31 @@ export interface Settlement {
   paid_at: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface SettlementPreviewItem {
+  shipment_id: number | null;
+  tracking_number: string | null;
+  order_reference: string | null;
+  transaction_date: string;
+  cod_amount: number;
+  shipping_charges: number;
+  other_charges: number;
+  adjustments: number;
+  net_amount: number;
+  transaction_ids: number[];
+}
+
+export interface SettlementPreviewResponse {
+  transaction_count: number;
+  shipment_count: number;
+  gross_cod_amount: number;
+  shipping_charges: number;
+  other_charges: number;
+  adjustments: number;
+  net_payable_amount: number;
+  currency: string;
+  items: SettlementPreviewItem[];
 }
 
 export interface SettlementItem {

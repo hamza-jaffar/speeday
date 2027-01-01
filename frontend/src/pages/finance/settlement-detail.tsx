@@ -120,6 +120,12 @@ export default function SettlementDetailPage() {
         ...(settlement.payment_reference
           ? [{ label: "Payment Ref", value: settlement.payment_reference }]
           : []),
+        ...(settlement.iban_masked
+          ? [{ label: "IBAN", value: settlement.iban_masked }]
+          : []),
+        ...(settlement.failure_reason
+          ? [{ label: "Failure Reason", value: settlement.failure_reason }]
+          : []),
       ],
       kpis: [
         { label: "Gross COD", value: formatMoney(settlement.gross_cod_amount, settlement.currency) },
@@ -221,6 +227,52 @@ export default function SettlementDetailPage() {
           )}
         </div>
       </div>
+
+      {/* Bank & Payout Metadata */}
+      {(settlement.iban_masked ||
+        settlement.payment_reference ||
+        settlement.failure_reason ||
+        settlement.account_title) && (
+        <Card className="rounded-2xl py-0 shadow-[0_6px_20px_rgba(47,37,26,.04)]">
+          <CardContent className="grid gap-3 p-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <p className="text-muted-foreground">Account Title</p>
+              <p className="mt-0.5 font-medium text-foreground">
+                {settlement.account_title || "—"}
+              </p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">IBAN (Masked)</p>
+              <p className="mt-0.5 font-mono font-medium text-foreground">
+                {settlement.iban_masked || "—"}
+              </p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">Payment Reference</p>
+              <p className="mt-0.5 font-mono font-medium text-foreground">
+                {settlement.payment_reference || "—"}
+              </p>
+            </div>
+            {settlement.failure_reason ? (
+              <div>
+                <p className="text-rose-600">Failure Reason</p>
+                <p className="mt-0.5 font-medium text-rose-700">
+                  {settlement.failure_reason}
+                </p>
+              </div>
+            ) : (
+              <div>
+                <p className="text-muted-foreground">Settlement Period</p>
+                <p className="mt-0.5 font-medium text-foreground">
+                  {settlement.period_start && settlement.period_end
+                    ? `${settlement.period_start} → ${settlement.period_end}`
+                    : "—"}
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Breakdown Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

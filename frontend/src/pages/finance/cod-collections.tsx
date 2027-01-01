@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { Download, LoaderCircle, RefreshCw, Search } from "lucide-react";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { Download, LoaderCircle, RefreshCw, Search, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
+import { ShipmentStatusBadge } from "@/components/shipments/shipment-status-badge";
 import { CodCollectionsTable } from "@/components/table/cod-collections-table";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,13 +18,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { extractApiError } from "@/lib/axios";
 import {
   exportRowsToCsv,
   financeService,
   formatMoney,
 } from "@/services/finance.service";
-import type { CodCollectionsResponse } from "@/types/finance";
+import type {
+  CodCollection,
+  CodCollectionDetailResponse,
+  CodCollectionsResponse,
+} from "@/types/finance";
 
 export default function CodCollectionsPage() {
   const [data, setData] = useState<CodCollectionsResponse | null>(null);
@@ -34,6 +49,28 @@ export default function CodCollectionsPage() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [page, setPage] = useState(1);
+
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [selectedDetail, setSelectedDetail] =
+    useState<CodCollectionDetailResponse | null>(null);
+
+  const openDetails = async (collection: CodCollection) => {
+    setDetailOpen(true);
+    setDetailLoading(true);
+    setSelectedDetail(null);
+    try {
+      const detail = await financeService.getCodCollectionById(collection.id);
+      setSelectedDetail(detail);
+    } catch (err) {
+      toast.error(
+        extractApiError(err, "Failed to load COD collection details.").message,
+      );
+      setDetailOpen(false);
+    } finally {
+      setDetailLoading(false);
+    }
+  };
 
   const loadCollections = useCallback(async () => {
     setLoading(true);
@@ -279,6 +316,7 @@ export default function CodCollectionsPage() {
           <CodCollectionsTable
             collections={data?.collections ?? []}
             loading={loading}
+            onViewDetails={(c) => void openDetails(c)}
           />
           {pagination && pagination.total_pages > 1 && (
             <div className="flex items-center justify-between border-t border-border px-4 py-3 text-xs text-muted-foreground">
@@ -312,6 +350,214 @@ export default function CodCollectionsPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* COD Collection Details Modal */}
+      <DialogPrimitive.Root open={detailOpen} onOpenChange={setDetailOpen}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px]" />
+          <DialogPrimitive.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[88vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-xl">
+            <div className="mb-4 flex items-start justify-between gap-3 border-b border-border pb-3">
+              <div>
+                <DialogPrimitive.Title className="text-base font-semibold text-foreground">
+                  COD Collection Details
+                </DialogPrimitive.Title>
+                <DialogPrimitive.Description className="mt-0.5 text-xs text-muted-foreground">
+                  {selectedDetail?.collection.tracking_number
+                    ? `Tracking: ${selectedDetail.collection.tracking_number}`
+                    : "Shipment COD tracking and linked ledger entries"}
+                </DialogPrimitive.Description>
+              </div>
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                onClick={() => setDetailOpen(false)}
+              >
+                <X size={16} />
+              </Button>
+            </div>
+
+            {detailLoading && (
+              <div className="flex min-h-40 items-center justify-center">
+                <LoaderCircle size={24} className="animate-spin text-primary" />
+              </div>
+            )}
+
+            {!detailLoading && selectedDetail && (
+              <div className="space-y-5 text-xs">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="rounded-xl border border-border bg-muted/30 p-3">
+                    <p className="text-muted-foreground">Expected COD</p>
+                    <p className="mt-1 text-sm font-bold tabular-nums text-foreground">
+                      {formatMoney(
+                        selectedDetail.collection.expected_amount,
+                        selectedDetail.collection.currency,
+                      )}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-muted/30 p-3">
+                    <p className="text-muted-foreground">Collected COD</p>
+                    <p className="mt-1 text-sm font-bold tabular-nums text-emerald-700">
+                      {formatMoney(
+                        selectedDetail.collection.collected_amount,
+                        selectedDetail.collection.currency,
+                      )}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-muted/30 p-3">
+                    <p className="text-muted-foreground">Remaining</p>
+                    <p className="mt-1 text-sm font-bold tabular-nums text-amber-700">
+                      {formatMoney(
+                        selectedDetail.collection.remaining_amount,
+                        selectedDetail.collection.currency,
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid gap-3 rounded-xl border border-border p-4 sm:grid-cols-2">
+                  <div>
+                    <span className="text-muted-foreground">Tracking #:</span>{" "}
+                    {selectedDetail.collection.tracking_number ? (
+                      <Link
+                        to={`/shipments/${selectedDetail.collection.tracking_number}`}
+                        className="font-mono font-semibold text-primary hover:underline"
+                      >
+                        {selectedDetail.collection.tracking_number}
+                      </Link>
+                    ) : (
+                      "—"
+                    )}
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Order Ref:</span>{" "}
+                    <span className="font-medium text-foreground">
+                      {selectedDetail.collection.order_reference || "—"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">COD Status:</span>{" "}
+                    <ShipmentStatusBadge
+                      status={selectedDetail.collection.status}
+                    />
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">
+                      Shipment Status:
+                    </span>{" "}
+                    {selectedDetail.collection.shipment_status ? (
+                      <ShipmentStatusBadge
+                        status={selectedDetail.collection.shipment_status}
+                      />
+                    ) : (
+                      "—"
+                    )}
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Courier Ref:</span>{" "}
+                    <span className="font-mono font-medium text-foreground">
+                      {selectedDetail.collection.courier_reference || "—"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">
+                      Delivered Date:
+                    </span>{" "}
+                    <span className="text-foreground">
+                      {selectedDetail.collection.shipment_delivered_at
+                        ? new Date(
+                            selectedDetail.collection.shipment_delivered_at,
+                          ).toLocaleString()
+                        : "—"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">
+                      Collection Date:
+                    </span>{" "}
+                    <span className="text-foreground">
+                      {selectedDetail.collection.collected_at
+                        ? new Date(
+                            selectedDetail.collection.collected_at,
+                          ).toLocaleString()
+                        : "—"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Verified At:</span>{" "}
+                    <span className="text-foreground">
+                      {selectedDetail.collection.verified_at
+                        ? new Date(
+                            selectedDetail.collection.verified_at,
+                          ).toLocaleString()
+                        : "—"}
+                    </span>
+                  </div>
+                  {selectedDetail.collection.remarks && (
+                    <div className="sm:col-span-2">
+                      <span className="text-muted-foreground">Remarks:</span>{" "}
+                      <span className="text-foreground">
+                        {selectedDetail.collection.remarks}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <h3 className="mb-2 text-xs font-semibold text-foreground">
+                    Linked Financial Transactions (
+                    {selectedDetail.transactions.length})
+                  </h3>
+                  {selectedDetail.transactions.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-border bg-muted/20 p-4 text-center text-muted-foreground">
+                      No ledger transactions posted yet. Transactions are created
+                      when COD collection is confirmed by courier operations.
+                    </div>
+                  ) : (
+                    <div className="overflow-hidden rounded-xl border border-border">
+                      <Table>
+                        <TableHeader className="bg-muted/40">
+                          <TableRow>
+                            <TableHead>Reference</TableHead>
+                            <TableHead>Type</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead className="text-right">Amount</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {selectedDetail.transactions.map((tx) => (
+                            <TableRow key={tx.id}>
+                              <TableCell className="font-mono text-xs">
+                                {tx.transaction_reference}
+                              </TableCell>
+                              <TableCell className="text-xs capitalize">
+                                {tx.transaction_type.replace(/_/g, " ")}
+                              </TableCell>
+                              <TableCell>
+                                <ShipmentStatusBadge status={tx.status} />
+                              </TableCell>
+                              <TableCell
+                                className={`text-right text-xs font-semibold tabular-nums ${
+                                  tx.direction === "credit"
+                                    ? "text-emerald-700"
+                                    : "text-rose-600"
+                                }`}
+                              >
+                                {tx.direction === "credit" ? "+" : "-"}
+                                {formatMoney(tx.amount, tx.currency)}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </DialogPrimitive.Popup>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
     </div>
   );
 }

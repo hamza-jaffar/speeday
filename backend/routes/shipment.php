@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Core\Router;
 use Http\Controllers\Shipment\BulkUploadController;
+use Http\Controllers\Shipment\LoadSheetController;
 use Http\Controllers\Shipment\PickupRequestController;
 use Http\Controllers\Shipment\ShipmentController;
 use Http\Controllers\Shipment\ShipmentReturnController;
@@ -37,4 +38,11 @@ return static function (Router $router): void {
     $router->get('/shipments/bulk/template', [BulkUploadController::class, 'template'])->middleware(Authenticate::class);
     $router->post('/shipments/bulk/upload', [BulkUploadController::class, 'upload'])->middleware(Authenticate::class);
     $router->post('/shipments/bulk/process', [BulkUploadController::class, 'process'])->middleware(Authenticate::class);
+
+    // Load sheets
+    $router->get('/load-sheets', [LoadSheetController::class, 'index'])->middleware(Authenticate::class);
+    $router->get('/load-sheets/unassigned', [LoadSheetController::class, 'unassigned'])->middleware(Authenticate::class);
+    $router->get('/load-sheets/show', [LoadSheetController::class, 'show'])->middleware(Authenticate::class);
+    $router->post('/load-sheets', [LoadSheetController::class, 'store'])->middleware(Authenticate::class);
+    $router->post('/load-sheets/cancel', [LoadSheetController::class, 'cancel'])->middleware(Authenticate::class);
 };

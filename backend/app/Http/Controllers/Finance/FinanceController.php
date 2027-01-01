@@ -244,6 +244,29 @@ class FinanceController
         );
     }
 
+    public function showCodCollection(): never
+    {
+        $merchant = RequestContext::merchant();
+        if ($merchant === null) {
+            Response::unauthorized('Unauthenticated.');
+        }
+
+        $id = (int) Request::query('id', 0);
+        if ($id <= 0) {
+            Response::error('Valid COD collection ID is required.', 422);
+        }
+
+        $detail = $this->financeService->getCodCollectionById((int) $merchant['id'], $id);
+        if ($detail === null) {
+            Response::notFound('COD collection record not found.');
+        }
+
+        Response::success(
+            data: $detail,
+            message: 'COD collection details retrieved successfully.'
+        );
+    }
+
     /**
      * @throws Throwable
      */
@@ -259,7 +282,7 @@ class FinanceController
         $this->auditService->log(
             action: 'cod_collections_synced',
             module: 'finance',
-            description: "Synced {$result['synced_count']} COD shipment(s) into COD collections ({$result['collected_transactions_created']} ledger entries created)",
+            description: "Initialized {$result['synced_count']} pending COD shipment(s) into COD collections",
             entityType: 'cod_collection',
             newValues: $result
         );
@@ -267,8 +290,8 @@ class FinanceController
         Response::success(
             data: $result,
             message: $result['synced_count'] > 0
-                ? "Synced {$result['synced_count']} COD shipment(s) successfully."
-                : 'All COD shipments are already synced.'
+                ? "Initialized {$result['synced_count']} pending COD shipment(s). Collection confirmation requires courier verification."
+                : 'All COD shipments are already tracked.'
         );
     }
 
@@ -314,6 +337,26 @@ class FinanceController
         Response::success(
             data: ['transactions' => $items],
             message: 'Available transactions retrieved successfully.'
+        );
+    }
+
+    public function previewSettlement(): never
+    {
+        $merchant = RequestContext::merchant();
+        if ($merchant === null) {
+            Response::unauthorized('Unauthenticated.');
+        }
+
+        $filters = [
+            'period_start' => Request::query('period_start'),
+            'period_end' => Request::query('period_end'),
+        ];
+
+        $preview = $this->financeService->previewSettlement((int) $merchant['id'], $filters);
+
+        Response::success(
+            data: $preview,
+            message: 'Settlement preview calculated successfully.'
         );
     }
 

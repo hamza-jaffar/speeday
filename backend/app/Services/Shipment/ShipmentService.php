@@ -454,7 +454,13 @@ class ShipmentService
                 [$shipmentId, $merchantId]
             );
 
+            // Automatically remove cancelled shipment from any assigned load sheet
+            $removedFromLoadSheet = LoadSheetService::removeShipmentFromLoadSheets($db, $merchantId, $shipmentId);
+
             $desc = "Shipment {$existing['tracking_number']} cancelled by merchant.";
+            if ($removedFromLoadSheet !== null) {
+                $desc .= " Automatically removed from load sheet {$removedFromLoadSheet}.";
+            }
             if ($reason !== null && trim($reason) !== '') {
                 $desc .= ' Reason: ' . trim($reason);
             }
