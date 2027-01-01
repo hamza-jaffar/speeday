@@ -30,6 +30,7 @@ import PickupRequestsPage from "@/pages/shipments/pickup-requests";
 import ShipmentCreatePage from "@/pages/shipments/shipment-create";
 import ShipmentDetailPage from "@/pages/shipments/shipment-detail";
 import ShipmentReturnsPage from "@/pages/shipments/shipment-returns";
+import ShipperAdvicePage from "@/pages/shipments/shipper-advice";
 import ShipmentsListPage from "@/pages/shipments/shipments-list";
 
 export default function App() {
@@ -69,6 +70,10 @@ export default function App() {
                 <Route
                   path="/shipments/load-sheets"
                   element={<LoadSheetsPage />}
+                />
+                <Route
+                  path="/shipments/advice"
+                  element={<ShipperAdvicePage />}
                 />
                 <Route
                   path="/shipments/returns"

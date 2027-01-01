@@ -8,6 +8,7 @@ use Http\Controllers\Shipment\LoadSheetController;
 use Http\Controllers\Shipment\PickupRequestController;
 use Http\Controllers\Shipment\ShipmentController;
 use Http\Controllers\Shipment\ShipmentReturnController;
+use Http\Controllers\Shipment\ShipperAdviceController;
 use Http\Middlewares\Authenticate;
 
 return static function (Router $router): void {
@@ -45,4 +46,10 @@ return static function (Router $router): void {
     $router->get('/load-sheets/show', [LoadSheetController::class, 'show'])->middleware(Authenticate::class);
     $router->post('/load-sheets', [LoadSheetController::class, 'store'])->middleware(Authenticate::class);
     $router->post('/load-sheets/cancel', [LoadSheetController::class, 'cancel'])->middleware(Authenticate::class);
+
+    // Shipper advice
+    $router->get('/shipments/advice', [ShipperAdviceController::class, 'index'])->middleware(Authenticate::class);
+    $router->get('/shipments/advice/show', [ShipperAdviceController::class, 'show'])->middleware(Authenticate::class);
+    $router->post('/shipments/advice/sync', [ShipperAdviceController::class, 'sync'])->middleware(Authenticate::class);
+    $router->post('/shipments/advice/respond', [ShipperAdviceController::class, 'respond'])->middleware(Authenticate::class);
 };
