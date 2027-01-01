@@ -18,6 +18,7 @@ import {
 } from "@/components/reports/report-filters-bar";
 import { ReportKpiCard } from "@/components/reports/report-kpi-card";
 import { ReportPaginationFooter } from "@/components/reports/report-pagination";
+import { openStandalonePrint } from "@/components/reports/report-print-template";
 import { ShipmentStatusBadge } from "@/components/shipments/shipment-status-badge";
 import { DataTable } from "@/components/table/data-table";
 import {
@@ -185,6 +186,77 @@ export default function RtoReportsPage() {
   const summary = data?.summary;
   const currency = summary?.currency ?? "PKR";
 
+  const handlePrint = () => {
+    if (!data) return;
+    openStandalonePrint({
+      title: "RTO & Returns Report",
+      subtitle: "Return-to-origin reasons, affected cities, and COD exposure",
+      badge: "RTO Report",
+      orientation: "portrait",
+      metaItems: [
+        { label: "Date Range", value: formatDateRangeLabel(dateFrom, dateTo) },
+        { label: "Return Status", value: status === "all" ? "All" : status.replace(/_/g, " ") },
+        { label: "Return Type", value: returnType === "all" ? "All" : returnType === "rto" ? "RTO" : "Merchant Requested" },
+        { label: "City", value: city === "all" ? "All Cities" : city },
+        { label: "Records Printed", value: `${data.returns.length} of ${data.pagination.total}` },
+      ],
+      kpis: [
+        { label: "Total Returns", value: String(data.summary.total_returns), sublabel: `${data.summary.rto_count} RTO · ${data.summary.merchant_requested_count} merchant`, tone: "danger" },
+        { label: "RTO Rate", value: `${data.summary.rto_rate}%`, sublabel: `Of ${data.summary.total_shipments_in_period} shipments`, tone: "warning" },
+        { label: "COD at Risk", value: formatMoney(data.summary.cod_at_risk, currency) },
+        { label: "Shipping Charges", value: formatMoney(data.summary.total_shipping_charges, currency) },
+        { label: "Received Back", value: String(data.summary.received_count), sublabel: `${data.summary.in_transit_count} in transit`, tone: "success" },
+      ],
+      sections: [
+        {
+          title: "Return & RTO Details",
+          columns: [
+            { label: "Return Ref" },
+            { label: "Tracking #" },
+            { label: "Type", align: "center" },
+            { label: "Receiver" },
+            { label: "City" },
+            { label: "Reason" },
+            { label: "COD at Risk", align: "right" },
+            { label: "Status", align: "center" },
+            { label: "Requested", align: "right" },
+          ],
+          rows: data.returns.map((r) => [
+            r.return_reference,
+            r.tracking_number,
+            r.return_type === "rto" ? "RTO" : "MERCHANT",
+            r.receiver_name,
+            r.delivery_city,
+            r.reason,
+            r.payment_type === "cod" ? formatMoney(r.cod_amount, r.currency) : "Prepaid",
+            r.status.replace(/_/g, " ").toUpperCase(),
+            r.requested_at.slice(0, 10),
+          ]),
+          emptyText: "No return or RTO records found for the selected filters.",
+        },
+        ...(data.reason_breakdown.length > 0
+          ? [
+              {
+                title: "Top Return Reasons",
+                columns: [
+                  { label: "Reason" },
+                  { label: "Count", align: "right" as const },
+                  { label: "Share", align: "right" as const },
+                  { label: "COD at Risk", align: "right" as const },
+                ],
+                rows: data.reason_breakdown.map((b) => [
+                  b.reason,
+                  b.count,
+                  `${b.percentage}%`,
+                  formatMoney(b.cod_at_risk, currency),
+                ]),
+              },
+            ]
+          : []),
+      ],
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -194,6 +266,8 @@ export default function RtoReportsPage() {
         />
         <ReportExportActions
           reportType="rto"
+          onPrint={handlePrint}
+          disabled={!data}
           filters={{
             date_from: dateFrom || undefined,
             date_to: dateTo || undefined,

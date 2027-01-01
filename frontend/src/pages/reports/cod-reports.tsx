@@ -18,6 +18,7 @@ import {
 } from "@/components/reports/report-filters-bar";
 import { ReportKpiCard } from "@/components/reports/report-kpi-card";
 import { ReportPaginationFooter } from "@/components/reports/report-pagination";
+import { openStandalonePrint } from "@/components/reports/report-print-template";
 import { ShipmentStatusBadge } from "@/components/shipments/shipment-status-badge";
 import { DataTable } from "@/components/table/data-table";
 import {
@@ -371,6 +372,82 @@ export default function CodReportsPage() {
   const summary = data?.summary;
   const currency = summary?.currency ?? "PKR";
 
+  const handlePrint = () => {
+    if (!data) return;
+    openStandalonePrint({
+      title: "COD Report",
+      subtitle: "Cash on Delivery collection performance, pending balances, and payout summary",
+      badge: "COD Report",
+      orientation: "portrait",
+      metaItems: [
+        { label: "Date Range", value: formatDateRangeLabel(dateFrom, dateTo) },
+        { label: "COD Status", value: status === "all" ? "All" : status.replace(/_/g, " ") },
+        { label: "City", value: city === "all" ? "All Cities" : city },
+        { label: "Records Printed", value: `${data.collections.length} of ${data.pagination.total}` },
+      ],
+      kpis: [
+        { label: "Expected COD", value: formatMoney(data.summary.total_expected, currency), sublabel: `${data.summary.total_count} shipment(s)` },
+        { label: "Collected COD", value: formatMoney(data.summary.total_collected, currency), sublabel: `${data.summary.collection_rate}% rate`, tone: "success" },
+        { label: "Pending Collection", value: formatMoney(data.summary.pending_amount, currency), sublabel: `${data.summary.pending_count} pending`, tone: "warning" },
+        { label: "Shipping Deductions", value: formatMoney(data.summary.shipping_deductions, currency), tone: "danger" },
+        { label: "Net Settled Payouts", value: formatMoney(data.summary.net_settled, currency), sublabel: `${data.summary.paid_settlements_count} paid`, tone: "primary" },
+      ],
+      sections: [
+        {
+          title: "COD Collections",
+          columns: [
+            { label: "Tracking #" },
+            { label: "Order Ref" },
+            { label: "Receiver" },
+            { label: "City" },
+            { label: "Expected COD", align: "right" },
+            { label: "Collected COD", align: "right" },
+            { label: "Shipping Fee", align: "right" },
+            { label: "COD Status", align: "center" },
+            { label: "Shipment", align: "center" },
+            { label: "Collected At", align: "right" },
+          ],
+          rows: data.collections.map((c) => [
+            c.tracking_number,
+            c.order_reference,
+            c.receiver_name,
+            c.delivery_city,
+            formatMoney(c.expected_amount, c.currency),
+            formatMoney(c.collected_amount, c.currency),
+            formatMoney(c.total_charges, c.currency),
+            c.status.replace(/_/g, " ").toUpperCase(),
+            c.shipment_status.replace(/_/g, " ").toUpperCase(),
+            c.collected_at ? c.collected_at.slice(0, 10) : "—",
+          ]),
+          emptyText: "No COD records found for the selected filters.",
+        },
+        ...(data.city_breakdown.length > 0
+          ? [
+              {
+                title: "City-wise COD Summary",
+                columns: [
+                  { label: "City" },
+                  { label: "Shipments", align: "right" as const },
+                  { label: "Expected", align: "right" as const },
+                  { label: "Collected", align: "right" as const },
+                  { label: "Pending", align: "right" as const },
+                  { label: "Collection Rate", align: "right" as const },
+                ],
+                rows: data.city_breakdown.map((c) => [
+                  c.city,
+                  c.count,
+                  formatMoney(c.expected_amount, currency),
+                  formatMoney(c.collected_amount, currency),
+                  formatMoney(c.pending_amount, currency),
+                  `${c.collection_rate}%`,
+                ]),
+              },
+            ]
+          : []),
+      ],
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -380,6 +457,8 @@ export default function CodReportsPage() {
         />
         <ReportExportActions
           reportType="cod"
+          onPrint={handlePrint}
+          disabled={!data}
           filters={{
             date_from: dateFrom || undefined,
             date_to: dateTo || undefined,

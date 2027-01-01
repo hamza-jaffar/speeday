@@ -18,6 +18,7 @@ import {
 } from "@/components/reports/report-filters-bar";
 import { ReportKpiCard } from "@/components/reports/report-kpi-card";
 import { ReportPaginationFooter } from "@/components/reports/report-pagination";
+import { openStandalonePrint } from "@/components/reports/report-print-template";
 import { ShipmentStatusBadge } from "@/components/shipments/shipment-status-badge";
 import { DataTable } from "@/components/table/data-table";
 import {
@@ -204,6 +205,79 @@ export default function ShipmentReportsPage() {
   const summary = data?.summary;
   const currency = summary?.currency ?? "PKR";
 
+  const handlePrint = () => {
+    if (!data) return;
+    openStandalonePrint({
+      title: "Shipment Report",
+      subtitle: "Comprehensive shipment log and stage breakdown",
+      badge: "Report",
+      orientation: "portrait",
+      metaItems: [
+        { label: "Date Range", value: formatDateRangeLabel(dateFrom, dateTo) },
+        { label: "Status Filter", value: status === "all" ? "All" : status.replace(/_/g, " ") },
+        { label: "Payment Type", value: paymentType === "all" ? "All" : paymentType.toUpperCase() },
+        { label: "City", value: city === "all" ? "All Cities" : city },
+        { label: "Records Printed", value: `${data.shipments.length} of ${data.pagination.total}` },
+      ],
+      kpis: [
+        { label: "Total Shipments", value: String(data.summary.total_shipments), sublabel: `${data.summary.total_pieces} pcs · ${data.summary.total_weight} kg` },
+        { label: "Delivered", value: String(data.summary.delivered_count), tone: "success" },
+        { label: "In Transit", value: String(data.summary.in_transit_count), tone: "primary" },
+        { label: "RTO / Failed", value: String(data.summary.rto_failed_count), sublabel: `${data.summary.cancelled_count} cancelled`, tone: "danger" },
+        { label: "Total COD Value", value: formatMoney(data.summary.total_cod_amount, currency), sublabel: `Charges: ${formatMoney(data.summary.total_charges, currency)}` },
+      ],
+      sections: [
+        {
+          title: "Shipment Details",
+          columns: [
+            { label: "Tracking #" },
+            { label: "Order Ref" },
+            { label: "Receiver" },
+            { label: "Phone" },
+            { label: "Route" },
+            { label: "Payment", align: "center" },
+            { label: "COD Amount", align: "right" },
+            { label: "Charges", align: "right" },
+            { label: "Status", align: "center" },
+            { label: "Booked At", align: "right" },
+          ],
+          rows: data.shipments.map((s) => [
+            s.tracking_number,
+            s.order_reference,
+            s.receiver_name,
+            s.receiver_phone,
+            `${s.pickup_city} → ${s.delivery_city}`,
+            s.payment_type.toUpperCase(),
+            s.payment_type === "cod" ? formatMoney(s.cod_amount, s.currency) : "—",
+            formatMoney(s.total_charges, s.currency),
+            s.status.replace(/_/g, " ").toUpperCase(),
+            s.created_at.slice(0, 10),
+          ]),
+          emptyText: "No shipments match the selected filters.",
+        },
+        ...(data.status_breakdown.length > 0
+          ? [
+              {
+                title: "Stage Breakdown",
+                columns: [
+                  { label: "Status" },
+                  { label: "Count", align: "right" as const },
+                  { label: "Share", align: "right" as const },
+                  { label: "COD Amount", align: "right" as const },
+                ],
+                rows: data.status_breakdown.map((b) => [
+                  b.status.replace(/_/g, " ").toUpperCase(),
+                  b.count,
+                  `${b.percentage}%`,
+                  formatMoney(b.cod_amount, currency),
+                ]),
+              },
+            ]
+          : []),
+      ],
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -213,6 +287,8 @@ export default function ShipmentReportsPage() {
         />
         <ReportExportActions
           reportType="shipments"
+          onPrint={handlePrint}
+          disabled={!data}
           filters={{
             date_from: dateFrom || undefined,
             date_to: dateTo || undefined,

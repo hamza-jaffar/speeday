@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Download, Printer, Search } from "lucide-react";
 import { toast } from "sonner";
 
+import { openStandalonePrint } from "@/components/reports/report-print-template";
 import { FinancialTransactionsTable } from "@/components/table/financial-transactions-table";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -102,6 +103,72 @@ export default function TransactionsPage() {
   const summary = data?.summary;
   const pagination = data?.pagination;
 
+  const handlePrintLedger = () => {
+    if (!data) return;
+    openStandalonePrint({
+      title: "Financial Ledger Statement",
+      subtitle: "Audit-ready record of COD credits, courier charges, adjustments, and settlements",
+      badge: "Ledger",
+      orientation: "portrait",
+      metaItems: [
+        {
+          label: "Date Range",
+          value:
+            dateFrom && dateTo
+              ? `${dateFrom} to ${dateTo}`
+              : dateFrom
+                ? `From ${dateFrom}`
+                : dateTo
+                  ? `Until ${dateTo}`
+                  : "All Time",
+        },
+        {
+          label: "Type",
+          value: typeFilter === "all" ? "All Types" : typeFilter.replace(/_/g, " "),
+        },
+        { label: "Direction", value: direction === "all" ? "Credit & Debit" : direction },
+        { label: "Status", value: status === "all" ? "All Statuses" : status },
+        {
+          label: "Entries Printed",
+          value: `${data.transactions.length} of ${data.pagination.total}`,
+        },
+      ],
+      kpis: [
+        { label: "Total Credits", value: formatMoney(summary?.total_credits ?? 0), tone: "success" },
+        { label: "Total Debits", value: formatMoney(summary?.total_debits ?? 0), tone: "danger" },
+        { label: "Available Balance", value: formatMoney(summary?.available_balance ?? 0), tone: "primary" },
+        { label: "Settled Balance", value: formatMoney(summary?.settled_balance ?? 0) },
+      ],
+      sections: [
+        {
+          title: "Ledger Transactions",
+          columns: [
+            { label: "Date" },
+            { label: "Reference" },
+            { label: "Type" },
+            { label: "Tracking #" },
+            { label: "Settlement Ref" },
+            { label: "Description" },
+            { label: "Status", align: "center" },
+            { label: "Credit / Debit", align: "right" },
+          ],
+          rows: data.transactions.map((tx) => [
+            tx.transaction_date.slice(0, 10),
+            tx.transaction_reference,
+            tx.transaction_type.replace(/_/g, " ").toUpperCase(),
+            tx.tracking_number ?? "—",
+            tx.settlement_reference ?? "—",
+            tx.description ?? "—",
+            tx.status.replace(/_/g, " ").toUpperCase(),
+            `${tx.direction === "credit" ? "+" : "-"}${formatMoney(tx.amount, tx.currency)}`,
+          ]),
+          emptyText: "No transactions match the selected filters.",
+        },
+      ],
+      footerNote: "Official merchant ledger statement generated from Speeday Merchant Portal.",
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 print:hidden sm:flex-row sm:items-center sm:justify-between">
@@ -114,7 +181,8 @@ export default function TransactionsPage() {
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => window.print()}
+            disabled={!data}
+            onClick={handlePrintLedger}
             className="h-9 rounded-lg"
           >
             <Printer size={14} />

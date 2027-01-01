@@ -3,6 +3,7 @@ import { ArrowLeft, Clock, LoaderCircle, Printer, XCircle } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
+import { openStandalonePrint } from "@/components/reports/report-print-template";
 import { ShipmentStatusBadge } from "@/components/shipments/shipment-status-badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -105,6 +106,70 @@ export default function SettlementDetailPage() {
 
   const { settlement, items, events } = detail;
 
+  const handlePrintStatement = () => {
+    openStandalonePrint({
+      title: "Settlement Statement",
+      subtitle: `Reference: ${settlement.settlement_reference}`,
+      badge: settlement.status.replace(/_/g, " "),
+      orientation: "portrait",
+      metaItems: [
+        { label: "Bank", value: settlement.bank_name ?? "—" },
+        { label: "Account", value: settlement.account_number_masked ?? "—" },
+        { label: "Shipments", value: String(settlement.total_shipments) },
+        { label: "Currency", value: settlement.currency },
+        ...(settlement.payment_reference
+          ? [{ label: "Payment Ref", value: settlement.payment_reference }]
+          : []),
+      ],
+      kpis: [
+        { label: "Gross COD", value: formatMoney(settlement.gross_cod_amount, settlement.currency) },
+        { label: "Shipping Charges", value: `-${formatMoney(settlement.shipping_charges, settlement.currency)}`, tone: "danger" },
+        { label: "Other / Adjustments", value: formatMoney(settlement.adjustments - settlement.other_charges, settlement.currency) },
+        { label: "Net Payable", value: formatMoney(settlement.net_payable_amount, settlement.currency), tone: "success" },
+      ],
+      sections: [
+        {
+          title: `Included Transactions (${items.length})`,
+          columns: [
+            { label: "Reference" },
+            { label: "Tracking #" },
+            { label: "Type" },
+            { label: "Description" },
+            { label: "Amount", align: "right" },
+          ],
+          rows: items.map((item) => [
+            item.transaction_reference,
+            item.tracking_number ?? "—",
+            item.transaction_type.replace(/_/g, " ").toUpperCase(),
+            item.description ?? "—",
+            `${item.direction === "credit" ? "+" : "-"}${formatMoney(item.amount, settlement.currency)}`,
+          ]),
+          emptyText: "No transactions included in this settlement.",
+        },
+        ...(events.length > 0
+          ? [
+              {
+                title: "Settlement Timeline",
+                columns: [
+                  { label: "Date / Time" },
+                  { label: "Status", align: "center" as const },
+                  { label: "Description" },
+                  { label: "Source" },
+                ],
+                rows: events.map((ev) => [
+                  new Date(ev.created_at).toLocaleString(),
+                  ev.new_status ? ev.new_status.replace(/_/g, " ").toUpperCase() : "—",
+                  ev.description,
+                  ev.event_source,
+                ]),
+              },
+            ]
+          : []),
+      ],
+      footerNote: "Official payout settlement statement generated from Speeday Merchant Portal.",
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 print:hidden sm:flex-row sm:items-center sm:justify-between">
@@ -136,7 +201,7 @@ export default function SettlementDetailPage() {
           <Button
             type="button"
             variant="outline"
-            onClick={() => window.print()}
+            onClick={handlePrintStatement}
             className="h-9 rounded-md"
           >
             <Printer size={15} />

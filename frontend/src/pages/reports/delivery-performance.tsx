@@ -12,6 +12,7 @@ import {
 import { ReportExportActions } from "@/components/reports/report-export-actions";
 import { ReportFiltersBar } from "@/components/reports/report-filters-bar";
 import { ReportKpiCard } from "@/components/reports/report-kpi-card";
+import { openStandalonePrint } from "@/components/reports/report-print-template";
 import {
   Card,
   CardContent,
@@ -284,6 +285,82 @@ export default function DeliveryPerformancePage() {
   const summary = data?.summary;
   const currency = summary?.currency ?? "PKR";
 
+  const handlePrint = () => {
+    if (!data) return;
+    openStandalonePrint({
+      title: "Delivery Performance Report",
+      subtitle: "Success rates, transit times, and city-wise fulfillment SLA",
+      badge: "SLA Report",
+      orientation: "portrait",
+      metaItems: [
+        { label: "Date Range", value: formatDateRangeLabel(dateFrom, dateTo) },
+        { label: "City Filter", value: city === "all" ? "All Cities" : city },
+        { label: "Payment Type", value: paymentType === "all" ? "All" : paymentType.toUpperCase() },
+        { label: "Evaluated Shipments", value: String(data.summary.evaluated) },
+      ],
+      kpis: [
+        { label: "Success Rate", value: `${data.summary.success_rate}%`, sublabel: `${data.summary.delivered} delivered`, tone: "success" },
+        { label: "Failure Rate", value: `${data.summary.failure_rate}%`, sublabel: `${data.summary.delivery_failed} failed`, tone: "warning" },
+        { label: "RTO Rate", value: `${data.summary.rto_rate}%`, sublabel: `${data.summary.returned} returned`, tone: "danger" },
+        { label: "Avg Delivery Time", value: formatDurationHours(data.summary.avg_delivery_hours) },
+        { label: "Delivered COD", value: formatMoney(data.summary.delivered_cod, currency), tone: "primary" },
+      ],
+      sections: [
+        {
+          title: "City-wise Delivery Performance",
+          columns: [
+            { label: "City" },
+            { label: "Total", align: "right" },
+            { label: "Delivered", align: "right" },
+            { label: "Failed", align: "right" },
+            { label: "Returned", align: "right" },
+            { label: "In Progress", align: "right" },
+            { label: "Success Rate", align: "right" },
+            { label: "RTO Rate", align: "right" },
+            { label: "Avg Time", align: "right" },
+            { label: "COD Volume", align: "right" },
+          ],
+          rows: data.city_performance.map((c) => [
+            c.city,
+            c.total,
+            c.delivered,
+            c.delivery_failed,
+            c.returned,
+            c.in_progress,
+            `${c.success_rate}%`,
+            `${c.rto_rate}%`,
+            formatDurationHours(c.avg_delivery_hours),
+            formatMoney(c.total_cod, currency),
+          ]),
+          emptyText: "No city performance data for the selected filters.",
+        },
+        ...(data.payment_breakdown.length > 0
+          ? [
+              {
+                title: "COD vs Prepaid Comparison",
+                columns: [
+                  { label: "Payment Type" },
+                  { label: "Total", align: "right" as const },
+                  { label: "Delivered", align: "right" as const },
+                  { label: "Failed / RTO", align: "right" as const },
+                  { label: "Cancelled", align: "right" as const },
+                  { label: "Success Rate", align: "right" as const },
+                ],
+                rows: data.payment_breakdown.map((p) => [
+                  p.payment_type.toUpperCase(),
+                  p.total,
+                  p.delivered,
+                  p.failed_or_returned,
+                  p.cancelled,
+                  `${p.success_rate}%`,
+                ]),
+              },
+            ]
+          : []),
+      ],
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -293,6 +370,8 @@ export default function DeliveryPerformancePage() {
         />
         <ReportExportActions
           reportType="delivery-performance"
+          onPrint={handlePrint}
+          disabled={!data}
           filters={{
             date_from: dateFrom || undefined,
             date_to: dateTo || undefined,

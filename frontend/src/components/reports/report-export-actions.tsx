@@ -10,12 +10,14 @@ import type { ReportType } from "@/types/report";
 interface ReportExportActionsProps {
   reportType: ReportType;
   filters: Record<string, string | number | undefined>;
+  onPrint?: () => void;
   disabled?: boolean;
 }
 
 export function ReportExportActions({
   reportType,
   filters,
+  onPrint,
   disabled = false,
 }: ReportExportActionsProps) {
   const [exporting, setExporting] = useState(false);
@@ -35,7 +37,11 @@ export function ReportExportActions({
   };
 
   const handlePrint = () => {
-    window.print();
+    if (onPrint) {
+      onPrint();
+    } else {
+      window.print();
+    }
   };
 
   return (
