@@ -18,6 +18,10 @@ import SettlementDetailPage from "@/pages/finance/settlement-detail";
 import SettlementsPage from "@/pages/finance/settlements";
 import TransactionsPage from "@/pages/finance/transactions";
 import ProfilePage from "@/pages/profile/profile";
+import CodReportsPage from "@/pages/reports/cod-reports";
+import DeliveryPerformancePage from "@/pages/reports/delivery-performance";
+import RtoReportsPage from "@/pages/reports/rto-reports";
+import ShipmentReportsPage from "@/pages/reports/shipment-reports";
 import BulkUploadPage from "@/pages/shipments/bulk-upload";
 import PickupRequestsPage from "@/pages/shipments/pickup-requests";
 import ShipmentCreatePage from "@/pages/shipments/shipment-create";
@@ -83,6 +87,20 @@ export default function App() {
                   path="/finance/bank-accounts"
                   element={<BankAccountsPage />}
                 />
+                <Route
+                  path="/reports"
+                  element={<Navigate to="/reports/shipments" replace />}
+                />
+                <Route
+                  path="/reports/shipments"
+                  element={<ShipmentReportsPage />}
+                />
+                <Route
+                  path="/reports/delivery-performance"
+                  element={<DeliveryPerformancePage />}
+                />
+                <Route path="/reports/rto" element={<RtoReportsPage />} />
+                <Route path="/reports/cod" element={<CodReportsPage />} />
                 <Route path="/audit-logs" element={<AuditLogsPage />} />
               </Route>
             </Route>

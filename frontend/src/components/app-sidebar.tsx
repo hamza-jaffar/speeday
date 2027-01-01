@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  BarChart3Icon,
   HistoryIcon,
   LayoutDashboardIcon,
   PackageIcon,
@@ -78,6 +79,29 @@ const navMain: NavMainItem[] = [
       {
         title: "Bank Accounts",
         url: "/finance/bank-accounts",
+      },
+    ],
+  },
+  {
+    title: "Reports",
+    url: "/reports/shipments",
+    icon: <BarChart3Icon />,
+    items: [
+      {
+        title: "Shipment Reports",
+        url: "/reports/shipments",
+      },
+      {
+        title: "Delivery Performance",
+        url: "/reports/delivery-performance",
+      },
+      {
+        title: "RTO Reports",
+        url: "/reports/rto",
+      },
+      {
+        title: "COD Reports",
+        url: "/reports/cod",
       },
     ],
   },
