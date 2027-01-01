@@ -34,6 +34,9 @@ $financeRoutes($router);
 $reportRoutes = require __DIR__ . '/routes/report.php';
 $reportRoutes($router);
 
+$shopifyRoutes = require __DIR__ . '/routes/shopify.php';
+$shopifyRoutes($router);
+
 $path = Request::path();
 
 $basePath = '/speeday/backend';

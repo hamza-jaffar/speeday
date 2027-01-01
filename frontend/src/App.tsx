@@ -19,6 +19,7 @@ import FinanceOverviewPage from "@/pages/finance/finance-overview";
 import SettlementDetailPage from "@/pages/finance/settlement-detail";
 import SettlementsPage from "@/pages/finance/settlements";
 import TransactionsPage from "@/pages/finance/transactions";
+import ShopifyIntegrationPage from "@/pages/integrations/shopify";
 import ProfilePage from "@/pages/profile/profile";
 import CodReportsPage from "@/pages/reports/cod-reports";
 import DeliveryPerformancePage from "@/pages/reports/delivery-performance";
@@ -118,6 +119,10 @@ export default function App() {
                 />
                 <Route path="/reports/rto" element={<RtoReportsPage />} />
                 <Route path="/reports/cod" element={<CodReportsPage />} />
+                <Route
+                  path="/integrations/shopify"
+                  element={<ShopifyIntegrationPage />}
+                />
                 <Route path="/audit-logs" element={<AuditLogsPage />} />
               </Route>
             </Route>

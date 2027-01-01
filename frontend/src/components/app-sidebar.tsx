@@ -4,6 +4,7 @@ import {
   HistoryIcon,
   LayoutDashboardIcon,
   PackageIcon,
+  ShoppingBagIcon,
   WalletIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -112,6 +113,11 @@ const navMain: NavMainItem[] = [
         url: "/reports/cod",
       },
     ],
+  },
+  {
+    title: "Shopify",
+    url: "/integrations/shopify",
+    icon: <ShoppingBagIcon />,
   },
   {
     title: "Audit Logs",
