@@ -62,4 +62,36 @@ export const authService = {
       is_active: data.data.is_active,
     };
   },
+
+  async forgotPassword(email: string): Promise<ApiResponse<null>> {
+    const { data } = await apiClient.post<ApiResponse<null>>(
+      "/auth/forgot-password",
+      { email },
+    );
+    return data;
+  },
+
+  async verifyResetToken(
+    email: string,
+    token: string,
+  ): Promise<ApiResponse<{ valid: boolean }>> {
+    const { data } = await apiClient.post<ApiResponse<{ valid: boolean }>>(
+      "/auth/verify-reset-token",
+      { email, token },
+    );
+    return data;
+  },
+
+  async resetPassword(payload: {
+    email: string;
+    token: string;
+    password: string;
+    password_confirmation: string;
+  }): Promise<ApiResponse<null>> {
+    const { data } = await apiClient.post<ApiResponse<null>>(
+      "/auth/reset-password",
+      payload,
+    );
+    return data;
+  },
 };

@@ -58,4 +58,41 @@ class AuthValidator
             ? $validator->errors()
             : null;
     }
+
+    public static function validateForgotPassword(array $data): ?array
+    {
+        $validator = new Validator();
+
+        $validator
+            ->required($data, 'email')
+            ->email($data, 'email')
+            ->max($data, 'email', 191);
+
+        return $validator->fails()
+            ? $validator->errors()
+            : null;
+    }
+
+    public static function validateResetPassword(array $data): ?array
+    {
+        $validator = new Validator();
+
+        $validator
+            ->required($data, 'email')
+            ->email($data, 'email')
+            ->max($data, 'email', 191)
+
+            ->required($data, 'token')
+            ->min($data, 'token', 64)
+            ->max($data, 'token', 64)
+
+            ->required($data, 'password')
+            ->min($data, 'password', 8)
+            ->max($data, 'password', 72)
+            ->confirmed($data, 'password');
+
+        return $validator->fails()
+            ? $validator->errors()
+            : null;
+    }
 }

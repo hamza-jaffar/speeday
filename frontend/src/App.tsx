@@ -6,9 +6,11 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/auth-context";
 import MerchantLayout from "@/layouts/merchant-layout";
+import ForgotPasswordPage from "@/pages/auth/forgot-password";
 import LoginPage from "@/pages/auth/login";
 import PendingApprovalPage from "@/pages/auth/pending-approval";
 import RegisterPage from "@/pages/auth/register";
+import ResetPasswordPage from "@/pages/auth/reset-password";
 import AuditLogsPage from "@/pages/audit/audit-logs";
 import DashboardPage from "@/pages/dashboard/dashboard";
 import BankAccountsPage from "@/pages/finance/bank-accounts";
@@ -40,6 +42,11 @@ export default function App() {
             <Route element={<GuestRoute />}>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+              <Route
+                path="/forgot-password"
+                element={<ForgotPasswordPage />}
+              />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
             </Route>
 
             <Route path="/pending-approval" element={<PendingApprovalPage />} />

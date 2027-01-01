@@ -75,3 +75,32 @@ export const registerSchema = registerAccountSchema
   });
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;
+
+export const forgotPasswordSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, "Email address is required.")
+    .email("Please enter a valid email address.")
+    .max(191, "Email must not exceed 191 characters."),
+});
+
+export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z
+  .object({
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters.")
+      .max(72, "Password must not exceed 72 characters."),
+    password_confirmation: z
+      .string()
+      .min(1, "Please confirm your new password.")
+      .max(72, "Password must not exceed 72 characters."),
+  })
+  .refine((data) => data.password === data.password_confirmation, {
+    message: "Passwords do not match.",
+    path: ["password_confirmation"],
+  });
+
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
