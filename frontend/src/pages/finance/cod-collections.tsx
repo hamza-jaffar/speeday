@@ -289,7 +289,7 @@ export default function CodCollectionsPage() {
               setPage(1);
             }}
             placeholder="From date"
-            className="h-10 text-xs"
+            className="h-8 text-xs"
           />
           <DatePicker
             value={dateTo}
@@ -298,7 +298,7 @@ export default function CodCollectionsPage() {
               setPage(1);
             }}
             placeholder="To date"
-            className="h-10 text-xs"
+            className="h-8 text-xs"
           />
         </CardContent>
       </Card>

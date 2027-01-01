@@ -177,14 +177,14 @@ export function ReportFiltersBar({
             value={dateFrom}
             onChange={(val) => onDateRangeChange(val, dateTo)}
             placeholder="From date"
-            className="h-10 text-xs"
+            className="h-8 text-xs"
           />
 
           <DatePicker
             value={dateTo}
             onChange={(val) => onDateRangeChange(dateFrom, val)}
             placeholder="To date"
-            className="h-10 text-xs"
+            className="h-8 text-xs"
           />
 
           {onStatusChange !== undefined && statusOptions && (

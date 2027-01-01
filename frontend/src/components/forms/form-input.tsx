@@ -38,7 +38,7 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
             type={inputType}
             aria-invalid={Boolean(error)}
             className={cn(
-              "h-11 rounded-md bg-background/40 shadow-none",
+              "h-8 rounded-md bg-background/40 shadow-none",
               leftIcon && "pl-10",
               isPassword && "pr-10",
               className,

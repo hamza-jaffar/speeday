@@ -636,7 +636,7 @@ export default function ShipperAdvicePage() {
                           value={preferredDate}
                           onChange={setPreferredDate}
                           placeholder="Select date"
-                          className="h-9 text-xs"
+                          className="h-8 text-xs"
                         />
                       </div>
                     </div>

@@ -193,7 +193,7 @@ export default function SettlementRequestForm({
             value={periodStart}
             onChange={setPeriodStart}
             placeholder="All available dates"
-            className="h-10 text-xs"
+            className="h-8 text-xs"
           />
         </div>
         <div className="space-y-1.5">
@@ -202,7 +202,7 @@ export default function SettlementRequestForm({
             value={periodEnd}
             onChange={setPeriodEnd}
             placeholder="Up to today"
-            className="h-10 text-xs"
+            className="h-8 text-xs"
           />
         </div>
       </div>
