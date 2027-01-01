@@ -1,6 +1,7 @@
 import { Outlet, useLocation } from "react-router-dom";
 
 import { AppSidebar } from "@/components/app-sidebar";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -28,6 +29,10 @@ const routeTitles: Record<string, string> = {
   "/finance/settlements": "Settlements",
   "/finance/transactions": "Transactions & Ledger",
   "/finance/bank-accounts": "Bank Accounts",
+  "/integrations/shopify": "Shopify Integration",
+  "/settings": "Settings",
+  "/settings/api-keys": "API Keys",
+  "/notifications": "Notifications",
   "/audit-logs": "Audit Logs",
 };
 
@@ -62,13 +67,16 @@ export default function MerchantLayout() {
             </Breadcrumb>
           </div>
 
-          <div className="hidden min-w-0 items-center gap-2 text-right sm:flex">
-            <span className="truncate text-sm font-medium text-foreground">
-              {merchant?.business_name}
-            </span>
-            <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-              {merchant?.merchant_code}
-            </span>
+          <div className="flex min-w-0 items-center gap-3">
+            <NotificationBell />
+            <div className="hidden min-w-0 items-center gap-2 text-right sm:flex">
+              <span className="truncate text-sm font-medium text-foreground">
+                {merchant?.business_name}
+              </span>
+              <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                {merchant?.merchant_code}
+              </span>
+            </div>
           </div>
         </header>
 

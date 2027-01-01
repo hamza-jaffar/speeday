@@ -7,6 +7,7 @@ namespace Service\Finance;
 use Database;
 use DomainException;
 use PDO;
+use Service\Notification\NotificationService;
 use Throwable;
 
 class FinanceService
@@ -677,6 +678,43 @@ class FinanceService
                 );
             }
 
+            $collectedAmountFormatted = $this->fromMinor($collectedMinor);
+            $notifType = match ($status) {
+                'collected' => 'cod.collected',
+                'partially_collected' => 'cod.partially_collected',
+                'failed' => 'cod.failed',
+                default => null,
+            };
+            if ($notifType !== null) {
+                $notifTitle = match ($status) {
+                    'collected' => 'COD Collected',
+                    'partially_collected' => 'COD Partially Collected',
+                    'failed' => 'COD Collection Failed',
+                };
+                $notifMessage = match ($status) {
+                    'collected' => "COD of {$currency} {$collectedAmountFormatted} has been confirmed for shipment {$cc['tracking_number']}.",
+                    'partially_collected' => "Partial COD of {$currency} {$collectedAmountFormatted} has been recorded for shipment {$cc['tracking_number']}.",
+                    'failed' => "COD collection failed for shipment {$cc['tracking_number']}.",
+                };
+                (new NotificationService($db))->createSafe(
+                    merchantId: $merchantId,
+                    type: $notifType,
+                    title: $notifTitle,
+                    message: $notifMessage,
+                    data: [
+                        'cod_collection_id' => $codCollectionId,
+                        'shipment_id' => $shipmentId,
+                        'tracking_number' => $cc['tracking_number'],
+                        'amount' => $collectedAmountFormatted,
+                        'currency' => $currency,
+                        'status' => $status,
+                    ],
+                    actionUrl: '/finance/cod-collections',
+                    dedupeKey: "cod:{$codCollectionId}:{$notifType}",
+                    db: $db
+                );
+            }
+
             return $this->getCodCollectionById($merchantId, $codCollectionId);
         });
     }
@@ -761,6 +799,22 @@ class FinanceService
                 [trim($remarks), $codCollectionId]
             );
 
+            (new NotificationService($db))->createSafe(
+                merchantId: $merchantId,
+                type: 'cod.reversed',
+                title: 'COD Collection Reversed',
+                message: "COD collection for shipment {$cc['tracking_number']} has been reversed.",
+                data: [
+                    'cod_collection_id' => $codCollectionId,
+                    'shipment_id' => $shipmentId,
+                    'tracking_number' => $cc['tracking_number'],
+                    'remarks' => trim($remarks),
+                ],
+                actionUrl: '/finance/cod-collections',
+                dedupeKey: "cod:{$codCollectionId}:cod.reversed",
+                db: $db
+            );
+
             return $this->getCodCollectionById($merchantId, $codCollectionId);
         });
     }
@@ -810,6 +864,10 @@ class FinanceService
             }
 
             $merchantId = (int) $settlement['merchant_id'];
+            $netFormatted = $this->fromMinor($this->toMinor($settlement['net_payable'] ?? $settlement['amount'] ?? 0));
+            $settlementRef = (string) $settlement['settlement_reference'];
+            $settlementUrl = '/finance/settlements/' . rawurlencode($settlementRef);
+            $notifService = new NotificationService($db);
 
             if ($newStatus === 'processing') {
                 $db->execute(
@@ -821,10 +879,20 @@ class FinanceService
                     $settlementId,
                     $merchantId,
                     'settlement_processing',
-                    "Settlement {$settlement['settlement_reference']} moved to processing.",
+                    "Settlement {$settlementRef} moved to processing.",
                     $currentStatus,
                     'processing',
                     $source
+                );
+                $notifService->createSafe(
+                    merchantId: $merchantId,
+                    type: 'cod.settlement_processing',
+                    title: 'COD Settlement Processing',
+                    message: "Your settlement {$settlementRef} of PKR {$netFormatted} is now being processed.",
+                    data: ['settlement_id' => $settlementId, 'reference' => $settlementRef, 'amount' => $netFormatted],
+                    actionUrl: $settlementUrl,
+                    dedupeKey: "settlement:{$settlementId}:cod.settlement_processing",
+                    db: $db
                 );
             } elseif ($newStatus === 'paid') {
                 $db->execute(
@@ -836,11 +904,21 @@ class FinanceService
                     $settlementId,
                     $merchantId,
                     'settlement_paid',
-                    "Settlement {$settlement['settlement_reference']} marked as paid."
+                    "Settlement {$settlementRef} marked as paid."
                         . ($paymentReference ? " Ref: {$paymentReference}" : ''),
                     $currentStatus,
                     'paid',
                     $source
+                );
+                $notifService->createSafe(
+                    merchantId: $merchantId,
+                    type: 'cod.settlement_completed',
+                    title: 'COD Settlement Completed',
+                    message: "Your COD settlement of PKR {$netFormatted} ({$settlementRef}) has been successfully completed.",
+                    data: ['settlement_id' => $settlementId, 'reference' => $settlementRef, 'amount' => $netFormatted, 'payment_reference' => $this->nullableTrim($paymentReference)],
+                    actionUrl: $settlementUrl,
+                    dedupeKey: "settlement:{$settlementId}:cod.settlement_completed",
+                    db: $db
                 );
             } elseif ($newStatus === 'failed') {
                 // Return linked transactions to available so they are never stuck as settled
@@ -860,12 +938,22 @@ class FinanceService
                     $settlementId,
                     $merchantId,
                     'settlement_failed',
-                    "Settlement {$settlement['settlement_reference']} failed."
+                    "Settlement {$settlementRef} failed."
                         . ($failureReason ? " Reason: {$failureReason}" : '')
                         . ' Linked transactions returned to available balance.',
                     $currentStatus,
                     'failed',
                     $source
+                );
+                $notifService->createSafe(
+                    merchantId: $merchantId,
+                    type: 'cod.settlement_failed',
+                    title: 'COD Settlement Failed',
+                    message: "Your settlement {$settlementRef} of PKR {$netFormatted} could not be processed. Linked funds have been returned to your available balance.",
+                    data: ['settlement_id' => $settlementId, 'reference' => $settlementRef, 'amount' => $netFormatted, 'failure_reason' => $this->nullableTrim($failureReason)],
+                    actionUrl: $settlementUrl,
+                    dedupeKey: "settlement:{$settlementId}:cod.settlement_failed",
+                    db: $db
                 );
             }
 
@@ -1444,6 +1532,17 @@ class FinanceService
                 null,
                 'pending',
                 'merchant'
+            );
+
+            (new NotificationService($db))->createSafe(
+                merchantId: $merchantId,
+                type: 'cod.settlement_requested',
+                title: 'COD Settlement Requested',
+                message: "Your settlement request {$reference} for PKR {$netPayableStr} has been submitted.",
+                data: ['settlement_id' => $settlementId, 'reference' => $reference, 'amount' => $netPayableStr],
+                actionUrl: '/finance/settlements/' . rawurlencode($reference),
+                dedupeKey: "settlement:{$settlementId}:cod.settlement_requested",
+                db: $db
             );
 
             $created = $db->fetchOne('SELECT * FROM settlements WHERE id = ?', [$settlementId]);

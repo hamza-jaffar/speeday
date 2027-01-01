@@ -40,6 +40,9 @@ $shopifyRoutes($router);
 $apiKeyRoutes = require __DIR__ . '/routes/api-key.php';
 $apiKeyRoutes($router);
 
+$notificationRoutes = require __DIR__ . '/routes/notification.php';
+$notificationRoutes($router);
+
 $path = Request::path();
 
 $basePath = '/speeday/backend';

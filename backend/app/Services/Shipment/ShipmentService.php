@@ -7,6 +7,7 @@ namespace Service\Shipment;
 use Database;
 use DomainException;
 use PDO;
+use Service\Notification\NotificationService;
 use Throwable;
 
 class ShipmentService
@@ -542,6 +543,15 @@ class ShipmentService
                 shipment_id, merchant_id, event_type, description, location, status, event_source, event_time
             ) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())',
             [$shipmentId, $merchantId, $eventType, $description, $location, $status, $source]
+        );
+
+        (new NotificationService($db))->notifyShipmentEvent(
+            $db,
+            $shipmentId,
+            $merchantId,
+            $eventType,
+            $status,
+            $description
         );
     }
 

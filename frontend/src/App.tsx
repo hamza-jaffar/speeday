@@ -20,6 +20,7 @@ import SettlementDetailPage from "@/pages/finance/settlement-detail";
 import SettlementsPage from "@/pages/finance/settlements";
 import TransactionsPage from "@/pages/finance/transactions";
 import ShopifyIntegrationPage from "@/pages/integrations/shopify";
+import NotificationsPage from "@/pages/notifications/notifications";
 import ProfilePage from "@/pages/profile/profile";
 import CodReportsPage from "@/pages/reports/cod-reports";
 import DeliveryPerformancePage from "@/pages/reports/delivery-performance";
@@ -62,6 +63,7 @@ export default function App() {
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/settings/api-keys" element={<ApiKeysPage />} />
+                <Route path="/notifications" element={<NotificationsPage />} />
                 <Route path="/shipments" element={<ShipmentsListPage />} />
                 <Route
                   path="/shipments/create"

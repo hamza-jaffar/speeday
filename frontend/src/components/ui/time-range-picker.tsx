@@ -122,7 +122,7 @@ export function TimeRangePicker({
                 From
               </Label>
               <Select value={startTime} onValueChange={handleStartChange}>
-                <SelectTrigger className="h-9 text-xs">
+                <SelectTrigger className="h-8 text-xs">
                   <SelectValue>{startTime}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -140,7 +140,7 @@ export function TimeRangePicker({
                 To
               </Label>
               <Select value={endTime} onValueChange={handleEndChange}>
-                <SelectTrigger className="h-9 text-xs">
+                <SelectTrigger className="h-8 text-xs">
                   <SelectValue>{endTime}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>

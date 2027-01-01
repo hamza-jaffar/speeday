@@ -290,7 +290,7 @@ export function ChangeRequestsSection({
               value={typeFilter}
               onValueChange={(val) => setTypeFilter(val ?? "all")}
             >
-              <SelectTrigger className="h-9 w-[170px] text-xs">
+              <SelectTrigger className="h-8 w-[170px] text-xs">
                 <SelectValue>
                   {typeFilter === "contact_change"
                     ? "Contact Change"
@@ -312,7 +312,7 @@ export function ChangeRequestsSection({
               value={statusFilter}
               onValueChange={(val) => setStatusFilter(val ?? "all")}
             >
-              <SelectTrigger className="h-9 w-[140px] text-xs">
+              <SelectTrigger className="h-8 w-[140px] text-xs">
                 <SelectValue>
                   {statusFilter === "all" ? "All Statuses" : statusFilter}
                 </SelectValue>
@@ -439,7 +439,7 @@ export function ChangeRequestsSection({
                     required
                     value={cEmail}
                     onChange={(e) => setCEmail(e.target.value)}
-                    className="h-9 text-xs"
+                    className="h-8 text-xs"
                   />
                 </div>
                 <div className="space-y-1">
@@ -448,7 +448,7 @@ export function ChangeRequestsSection({
                     required
                     value={cPhone}
                     onChange={(e) => setCPhone(e.target.value)}
-                    className="h-9 text-xs"
+                    className="h-8 text-xs"
                   />
                 </div>
               </div>
@@ -458,7 +458,7 @@ export function ChangeRequestsSection({
                   <Input
                     value={cCity}
                     onChange={(e) => setCCity(e.target.value)}
-                    className="h-9 text-xs"
+                    className="h-8 text-xs"
                   />
                 </div>
                 <div className="space-y-1">
@@ -467,7 +467,7 @@ export function ChangeRequestsSection({
                     required
                     value={cCountry}
                     onChange={(e) => setCCountry(e.target.value)}
-                    className="h-9 text-xs"
+                    className="h-8 text-xs"
                   />
                 </div>
               </div>
@@ -543,7 +543,7 @@ export function ChangeRequestsSection({
                   value={targetBankId}
                   onValueChange={(val) => setTargetBankId(val ?? "new")}
                 >
-                  <SelectTrigger className="h-9 text-xs">
+                  <SelectTrigger className="h-8 text-xs">
                     <SelectValue>
                       {targetBankId === "new"
                         ? "Add New Verified Bank Account"
@@ -577,7 +577,7 @@ export function ChangeRequestsSection({
                     value={bName}
                     onChange={(e) => setBName(e.target.value)}
                     placeholder="e.g. HBL, Meezan Bank"
-                    className="h-9 text-xs"
+                    className="h-8 text-xs"
                   />
                 </div>
                 <div className="space-y-1">
@@ -586,7 +586,7 @@ export function ChangeRequestsSection({
                     required
                     value={bTitle}
                     onChange={(e) => setBTitle(e.target.value)}
-                    className="h-9 text-xs"
+                    className="h-8 text-xs"
                   />
                 </div>
               </div>
@@ -597,7 +597,7 @@ export function ChangeRequestsSection({
                     required
                     value={bNumber}
                     onChange={(e) => setBNumber(e.target.value)}
-                    className="h-9 text-xs"
+                    className="h-8 text-xs"
                   />
                 </div>
                 <div className="space-y-1">
@@ -606,7 +606,7 @@ export function ChangeRequestsSection({
                     value={bIban}
                     onChange={(e) => setBIban(e.target.value)}
                     placeholder="PK..."
-                    className="h-9 text-xs"
+                    className="h-8 text-xs"
                   />
                 </div>
               </div>
@@ -616,7 +616,7 @@ export function ChangeRequestsSection({
                   <Input
                     value={bBranchName}
                     onChange={(e) => setBBranchName(e.target.value)}
-                    className="h-9 text-xs"
+                    className="h-8 text-xs"
                   />
                 </div>
                 <div className="space-y-1">
@@ -624,7 +624,7 @@ export function ChangeRequestsSection({
                   <Input
                     value={bBranchCode}
                     onChange={(e) => setBBranchCode(e.target.value)}
-                    className="h-9 text-xs"
+                    className="h-8 text-xs"
                   />
                 </div>
               </div>

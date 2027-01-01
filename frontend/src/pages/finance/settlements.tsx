@@ -239,7 +239,7 @@ export default function SettlementsPage() {
                 setPage(1);
               }}
               placeholder="Search reference, bank..."
-              className="h-10 rounded-md bg-background/40 pl-9 text-xs shadow-none"
+              className="h-8 rounded-md bg-background/40 pl-9 text-xs shadow-none"
             />
           </div>
 
@@ -250,7 +250,7 @@ export default function SettlementsPage() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="h-10 text-xs">
+            <SelectTrigger className="h-8 text-xs">
               <SelectValue>
                 {status === "all" ? "All Statuses" : status}
               </SelectValue>

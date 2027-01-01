@@ -339,7 +339,7 @@ export default function ShipmentForm({
                     >
                       <SelectTrigger
                         id="pickup_address_select"
-                        className="h-11 text-sm"
+                        className="h-8 text-sm"
                       >
                         <SelectValue placeholder="Choose pickup address">
                           {selectedPickupAddress

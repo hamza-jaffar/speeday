@@ -166,7 +166,7 @@ export default function SettlementRequestForm({
           value={bankAccountId}
           onValueChange={(val) => setBankAccountId(val ?? "")}
         >
-          <SelectTrigger className="h-10 text-xs">
+          <SelectTrigger className="h-8 text-xs">
             <SelectValue placeholder="Select bank account">
               {selectedBank
                 ? `${selectedBank.bank_name} — ${selectedBank.account_number_masked}`

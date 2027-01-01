@@ -178,7 +178,7 @@ export default function ShipmentReturnForm({
                       value={shipmentSearch}
                       onChange={(e) => setShipmentSearch(e.target.value)}
                       placeholder="Search tracking #, receiver, city..."
-                      className="h-9 rounded-md bg-background/60 pl-8 text-xs shadow-none"
+                      className="h-8 rounded-md bg-background/60 pl-8 text-xs shadow-none"
                     />
                   </div>
                   <div className="max-h-56 space-y-0.5 overflow-y-auto">

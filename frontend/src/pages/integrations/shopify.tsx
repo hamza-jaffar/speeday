@@ -342,7 +342,7 @@ export default function ShopifyIntegrationPage() {
                   value={shopDomain}
                   onChange={(e) => setShopDomain(e.target.value)}
                   placeholder="your-store.myshopify.com"
-                  className="h-10 text-sm"
+                  className="h-8 text-sm"
                   disabled={connecting}
                 />
               </div>

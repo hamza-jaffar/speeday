@@ -168,7 +168,7 @@ export function ReportFiltersBar({
                 value={search ?? ""}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="h-10 rounded-md bg-background/40 pl-9 text-xs shadow-none"
+                className="h-8 rounded-md bg-background/40 pl-9 text-xs shadow-none"
               />
             </div>
           )}
@@ -192,7 +192,7 @@ export function ReportFiltersBar({
               value={status ?? "all"}
               onValueChange={(val) => onStatusChange(val ?? "all")}
             >
-              <SelectTrigger className="h-10 text-xs">
+              <SelectTrigger className="h-8 text-xs">
                 <SelectValue>
                   {status && status !== "all"
                     ? (statusOptions.find((o) => o.value === status)?.label ??
@@ -216,7 +216,7 @@ export function ReportFiltersBar({
               value={returnType ?? "all"}
               onValueChange={(val) => onReturnTypeChange(val ?? "all")}
             >
-              <SelectTrigger className="h-10 text-xs">
+              <SelectTrigger className="h-8 text-xs">
                 <SelectValue>
                   {returnType === "rto"
                     ? "RTO (Courier Return)"
@@ -240,7 +240,7 @@ export function ReportFiltersBar({
               value={paymentType ?? "all"}
               onValueChange={(val) => onPaymentTypeChange(val ?? "all")}
             >
-              <SelectTrigger className="h-10 text-xs">
+              <SelectTrigger className="h-8 text-xs">
                 <SelectValue>
                   {paymentType === "cod"
                     ? "COD"
@@ -262,7 +262,7 @@ export function ReportFiltersBar({
               value={city ?? "all"}
               onValueChange={(val) => onCityChange(val ?? "all")}
             >
-              <SelectTrigger className="h-10 text-xs">
+              <SelectTrigger className="h-8 text-xs">
                 <SelectValue>
                   {city && city !== "all" ? city : "All Cities"}
                 </SelectValue>

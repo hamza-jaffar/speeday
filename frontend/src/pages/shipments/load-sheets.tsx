@@ -342,14 +342,14 @@ export default function LoadSheetsPage() {
                   value={unassignedSearch}
                   onChange={(e) => setUnassignedSearch(e.target.value)}
                   placeholder="Search tracking, order ref, receiver..."
-                  className="h-10 rounded-md bg-background/40 pl-9 text-xs shadow-none"
+                  className="h-8 rounded-md bg-background/40 pl-9 text-xs shadow-none"
                 />
               </div>
               <Select
                 value={unassignedCity}
                 onValueChange={(val) => setUnassignedCity(val ?? "all")}
               >
-                <SelectTrigger className="h-10 text-xs">
+                <SelectTrigger className="h-8 text-xs">
                   <SelectValue>
                     {unassignedCity === "all"
                       ? "All Destination Cities"
@@ -427,7 +427,7 @@ export default function LoadSheetsPage() {
                       value={riderName}
                       onChange={(e) => setRiderName(e.target.value)}
                       placeholder="e.g. Ali Hassan"
-                      className="h-9 bg-card text-xs"
+                      className="h-8 bg-card text-xs"
                     />
                   </div>
                   <div className="space-y-1">
@@ -438,7 +438,7 @@ export default function LoadSheetsPage() {
                       value={vehicleNumber}
                       onChange={(e) => setVehicleNumber(e.target.value)}
                       placeholder="e.g. KHI-1234"
-                      className="h-9 bg-card text-xs"
+                      className="h-8 bg-card text-xs"
                     />
                   </div>
                   <div className="space-y-1">
@@ -447,7 +447,7 @@ export default function LoadSheetsPage() {
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="Special handover instructions..."
-                      className="h-9 bg-card text-xs"
+                      className="h-8 bg-card text-xs"
                     />
                   </div>
                 </div>
@@ -574,7 +574,7 @@ export default function LoadSheetsPage() {
                     setPage(1);
                   }}
                   placeholder="Search load sheet #, rider, city..."
-                  className="h-10 rounded-md bg-background/40 pl-9 text-xs shadow-none"
+                  className="h-8 rounded-md bg-background/40 pl-9 text-xs shadow-none"
                 />
               </div>
               <Select
@@ -584,7 +584,7 @@ export default function LoadSheetsPage() {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="h-10 text-xs">
+                <SelectTrigger className="h-8 text-xs">
                   <SelectValue>
                     {historyStatus === "all"
                       ? "All Statuses"

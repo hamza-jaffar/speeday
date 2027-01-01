@@ -12,6 +12,7 @@ use DomainException;
 use JsonException;
 use Service\ApiKey\ApiKeyService;
 use Service\Audit\AuditLogService;
+use Service\Notification\NotificationService;
 use Throwable;
 use Validators\ApiKeyValidator;
 
@@ -19,11 +20,13 @@ class ApiKeyController
 {
     private ApiKeyService $apiKeyService;
     private AuditLogService $auditService;
+    private NotificationService $notificationService;
 
     public function __construct(Database $db)
     {
         $this->apiKeyService = new ApiKeyService($db);
         $this->auditService = new AuditLogService($db);
+        $this->notificationService = new NotificationService($db);
     }
 
     /**
@@ -110,6 +113,16 @@ class ApiKeyController
             ]
         );
 
+        $this->notificationService->createSafe(
+            merchantId: (int) $merchant['id'],
+            type: 'integration.api_key_created',
+            title: 'API Key Created',
+            message: "API key '{$apiKey['name']}' ({$apiKey['key_prefix']}) has been created.",
+            data: ['api_key_id' => (int) $apiKey['id'], 'name' => $apiKey['name'], 'key_prefix' => $apiKey['key_prefix']],
+            actionUrl: '/settings/api-keys',
+            dedupeKey: "api_key:{$apiKey['id']}:created"
+        );
+
         Response::success(
             data: $created,
             message: 'API key created successfully. Copy the secret now; it will not be shown again.',
@@ -151,6 +164,16 @@ class ApiKeyController
                     'status' => 'revoked',
                     'revoked_at' => $revoked['revoked_at'],
                 ]
+            );
+
+            $this->notificationService->createSafe(
+                merchantId: (int) $merchant['id'],
+                type: 'integration.api_key_revoked',
+                title: 'API Key Revoked',
+                message: "API key '{$revoked['name']}' ({$revoked['key_prefix']}) has been revoked.",
+                data: ['api_key_id' => (int) $revoked['id'], 'name' => $revoked['name'], 'key_prefix' => $revoked['key_prefix']],
+                actionUrl: '/settings/api-keys',
+                dedupeKey: "api_key:{$revoked['id']}:revoked"
             );
 
             Response::success(

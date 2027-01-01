@@ -11,6 +11,7 @@ use Database;
 use DomainException;
 use JsonException;
 use Service\Audit\AuditLogService;
+use Service\Notification\NotificationService;
 use Service\Shopify\ShopifyService;
 use Throwable;
 
@@ -18,11 +19,13 @@ class ShopifyController
 {
     private ShopifyService $shopifyService;
     private AuditLogService $auditService;
+    private NotificationService $notificationService;
 
     public function __construct(Database $db)
     {
         $this->shopifyService = new ShopifyService($db);
         $this->auditService = new AuditLogService($db);
+        $this->notificationService = new NotificationService($db);
     }
 
     public function status(): never
@@ -85,6 +88,17 @@ class ShopifyController
                 newValues: ['shop_domain' => $status['shop_domain']]
             );
 
+            if (!empty($status['merchant_id'])) {
+                $this->notificationService->createSafe(
+                    merchantId: (int) $status['merchant_id'],
+                    type: 'integration.shopify_connected',
+                    title: 'Shopify Store Connected',
+                    message: "Your Shopify store {$status['shop_domain']} has been connected successfully.",
+                    data: ['shop_domain' => $status['shop_domain']],
+                    actionUrl: '/integrations/shopify'
+                );
+            }
+
             header('Location: ' . $frontendUrl . '/integrations/shopify?connected=1');
             exit;
         } catch (Throwable $e) {
@@ -145,6 +159,15 @@ class ShopifyController
                 description: "Disconnected Shopify store {$status['shop_domain']}",
                 entityType: 'shopify_connection',
                 newValues: ['status' => 'disconnected']
+            );
+
+            $this->notificationService->createSafe(
+                merchantId: (int) $merchant['id'],
+                type: 'integration.shopify_disconnected',
+                title: 'Shopify Store Disconnected',
+                message: "Your Shopify store {$status['shop_domain']} has been disconnected.",
+                data: ['shop_domain' => $status['shop_domain']],
+                actionUrl: '/integrations/shopify'
             );
 
             Response::success(

@@ -7,6 +7,7 @@ namespace Service\Profile;
 use Database;
 use DomainException;
 use PDO;
+use Service\Notification\NotificationService;
 use Throwable;
 
 class ChangeRequestService
@@ -428,6 +429,20 @@ class ChangeRequestService
                  SET status = 'approved', admin_notes = ?, reviewed_at = NOW()
                  WHERE id = ?",
                 [$adminNotes !== null && trim($adminNotes) !== '' ? trim($adminNotes) : null, $id]
+            );
+
+            $isBank = $req['request_type'] === 'bank_account_change';
+            (new NotificationService($db))->createSafe(
+                merchantId: $merchantId,
+                type: $isBank ? 'account.bank_change_approved' : 'account.contact_change_approved',
+                title: $isBank ? 'Bank Change Request Approved' : 'Profile Change Request Approved',
+                message: $isBank
+                    ? 'Your bank account change request has been approved and applied.'
+                    : 'Your merchant contact change request has been approved and applied.',
+                data: ['change_request_id' => $id, 'request_type' => $req['request_type']],
+                actionUrl: '/profile',
+                dedupeKey: "change_request:{$id}:approved",
+                db: $db
             );
 
             $row = $db->fetchOne(

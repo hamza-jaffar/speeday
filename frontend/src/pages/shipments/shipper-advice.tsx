@@ -300,7 +300,7 @@ export default function ShipperAdvicePage() {
                   setPage(1);
                 }}
                 placeholder="Search CN, advice ref, receiver, failure reason..."
-                className="h-10 w-full rounded-md bg-background/40 pl-9 text-xs shadow-none"
+                className="h-8 w-full rounded-md bg-background/40 pl-9 text-xs shadow-none"
               />
             </div>
 
@@ -326,7 +326,7 @@ export default function ShipperAdvicePage() {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="h-10 w-full shrink-0 text-xs sm:w-[200px]">
+                <SelectTrigger className="h-8 w-full shrink-0 text-xs sm:w-[200px]">
                   <SelectValue>
                     {actionFilter === "reattempt"
                       ? "Try Again (Reattempt)"
@@ -625,7 +625,7 @@ export default function ShipperAdvicePage() {
                           value={correctedPhone}
                           onChange={(e) => setCorrectedPhone(e.target.value)}
                           placeholder="03001234567"
-                          className="h-9 text-xs"
+                          className="h-8 text-xs"
                         />
                       </div>
                       <div className="space-y-1">
@@ -655,7 +655,7 @@ export default function ShipperAdvicePage() {
                         value={riderInstructions}
                         onChange={(e) => setRiderInstructions(e.target.value)}
                         placeholder="e.g. Call 10 minutes before arrival"
-                        className="h-9 text-xs"
+                        className="h-8 text-xs"
                       />
                     </div>
                   </div>

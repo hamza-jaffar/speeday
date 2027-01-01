@@ -272,7 +272,7 @@ export default function ShipmentsListPage() {
                 setPage(1);
               }}
               placeholder="Search tracking #, order ref, receiver, phone, or city..."
-              className="h-10 rounded-md bg-background/40 pl-9 shadow-none"
+              className="h-8 rounded-md bg-background/40 pl-9 shadow-none"
             />
           </div>
 
@@ -284,7 +284,7 @@ export default function ShipmentsListPage() {
                 setPage(1);
               }}
             >
-              <SelectTrigger className="h-10">
+              <SelectTrigger className="h-8">
                 <SelectValue>
                   {paymentFilter === "cod"
                     ? "COD"

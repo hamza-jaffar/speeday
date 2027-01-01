@@ -250,7 +250,7 @@ export default function TransactionsPage() {
                 setPage(1);
               }}
               placeholder="Search ref, shipment, description..."
-              className="h-10 rounded-md bg-background/40 pl-9 text-xs shadow-none"
+              className="h-8 rounded-md bg-background/40 pl-9 text-xs shadow-none"
             />
           </div>
 
@@ -261,7 +261,7 @@ export default function TransactionsPage() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="h-10 text-xs">
+            <SelectTrigger className="h-8 text-xs">
               <SelectValue>
                 {typeFilter === "all"
                   ? "All Types"
@@ -286,7 +286,7 @@ export default function TransactionsPage() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="h-10 text-xs">
+            <SelectTrigger className="h-8 text-xs">
               <SelectValue>
                 {direction === "all" ? "Credit & Debit" : direction}
               </SelectValue>
@@ -305,7 +305,7 @@ export default function TransactionsPage() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="h-10 text-xs">
+            <SelectTrigger className="h-8 text-xs">
               <SelectValue>
                 {status === "all" ? "All Statuses" : status}
               </SelectValue>

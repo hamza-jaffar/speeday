@@ -226,7 +226,7 @@ export default function SettingsPage() {
                     }))
                   }
                 >
-                  <SelectTrigger className="h-10 text-xs">
+                  <SelectTrigger className="h-8 text-xs">
                     <SelectValue>
                       {LABEL_SIZE_OPTIONS.find(
                         (o) => o.value === prefs.default_label_size,
@@ -261,7 +261,7 @@ export default function SettingsPage() {
                     }))
                   }
                 >
-                  <SelectTrigger className="h-10 text-xs">
+                  <SelectTrigger className="h-8 text-xs">
                     <SelectValue>
                       {prefs.copies_per_parcel} copy
                       {prefs.copies_per_parcel === 1 ? "" : "ies"}
