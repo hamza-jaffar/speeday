@@ -37,6 +37,9 @@ $reportRoutes($router);
 $shopifyRoutes = require __DIR__ . '/routes/shopify.php';
 $shopifyRoutes($router);
 
+$apiKeyRoutes = require __DIR__ . '/routes/api-key.php';
+$apiKeyRoutes($router);
+
 $path = Request::path();
 
 $basePath = '/speeday/backend';

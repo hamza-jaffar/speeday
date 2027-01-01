@@ -25,6 +25,8 @@ import CodReportsPage from "@/pages/reports/cod-reports";
 import DeliveryPerformancePage from "@/pages/reports/delivery-performance";
 import RtoReportsPage from "@/pages/reports/rto-reports";
 import ShipmentReportsPage from "@/pages/reports/shipment-reports";
+import ApiKeysPage from "@/pages/settings/api-keys";
+import SettingsPage from "@/pages/settings/settings";
 import BulkUploadPage from "@/pages/shipments/bulk-upload";
 import LoadSheetsPage from "@/pages/shipments/load-sheets";
 import PickupRequestsPage from "@/pages/shipments/pickup-requests";
@@ -58,6 +60,8 @@ export default function App() {
               <Route element={<MerchantLayout />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/settings/api-keys" element={<ApiKeysPage />} />
                 <Route path="/shipments" element={<ShipmentsListPage />} />
                 <Route
                   path="/shipments/create"

@@ -2,6 +2,7 @@ import {
   ChevronsUpDownIcon,
   LayoutDashboardIcon,
   LogOutIcon,
+  SettingsIcon,
   UserRoundIcon,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -97,6 +98,10 @@ export function NavUser() {
               <DropdownMenuItem onClick={() => navigate("/profile")}>
                 <UserRoundIcon />
                 Profile &amp; Merchant
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate("/settings")}>
+                <SettingsIcon />
+                Settings
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

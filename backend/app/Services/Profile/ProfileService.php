@@ -417,4 +417,68 @@ class ProfileService
             'updated_at' => (string) $row['updated_at'],
         ];
     }
+
+    // -------------------------------------------------------------------------
+    // Printing Preferences
+    // -------------------------------------------------------------------------
+
+    public function getPrintPreferences(int $merchantId): array
+    {
+        $row = $this->db->fetchOne(
+            'SELECT * FROM merchant_print_preferences WHERE merchant_id = ? LIMIT 1',
+            [$merchantId]
+        );
+
+        if ($row === null) {
+            return [
+                'default_label_size' => '4x6',
+                'copies_per_parcel' => 1,
+                'consignee_only' => false,
+                'hide_contents_in_consignee_only' => true,
+                'hide_charges_in_consignee_only' => true,
+            ];
+        }
+
+        return [
+            'default_label_size' => (string) $row['default_label_size'],
+            'copies_per_parcel' => (int) $row['copies_per_parcel'],
+            'consignee_only' => (bool) $row['consignee_only'],
+            'hide_contents_in_consignee_only' => (bool) $row['hide_contents_in_consignee_only'],
+            'hide_charges_in_consignee_only' => (bool) $row['hide_charges_in_consignee_only'],
+        ];
+    }
+
+    public function updatePrintPreferences(int $merchantId, array $data): array
+    {
+        $allowedSizes = ['4x6', 'a4_2up', 'a4_4up'];
+        $labelSize = (string) ($data['default_label_size'] ?? '4x6');
+        if (!in_array($labelSize, $allowedSizes, true)) {
+            throw new DomainException('Default AWB label size must be 4x6, a4_2up, or a4_4up.', 422);
+        }
+
+        $copies = (int) ($data['copies_per_parcel'] ?? 1);
+        if ($copies < 1 || $copies > 5) {
+            throw new DomainException('Copies per parcel must be between 1 and 5.', 422);
+        }
+
+        $consigneeOnly = filter_var($data['consignee_only'] ?? false, FILTER_VALIDATE_BOOLEAN) ? 1 : 0;
+        $hideContents = filter_var($data['hide_contents_in_consignee_only'] ?? true, FILTER_VALIDATE_BOOLEAN) ? 1 : 0;
+        $hideCharges = filter_var($data['hide_charges_in_consignee_only'] ?? true, FILTER_VALIDATE_BOOLEAN) ? 1 : 0;
+
+        $this->db->execute(
+            'INSERT INTO merchant_print_preferences (
+                merchant_id, default_label_size, copies_per_parcel,
+                consignee_only, hide_contents_in_consignee_only, hide_charges_in_consignee_only
+            ) VALUES (?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+                default_label_size = VALUES(default_label_size),
+                copies_per_parcel = VALUES(copies_per_parcel),
+                consignee_only = VALUES(consignee_only),
+                hide_contents_in_consignee_only = VALUES(hide_contents_in_consignee_only),
+                hide_charges_in_consignee_only = VALUES(hide_charges_in_consignee_only)',
+            [$merchantId, $labelSize, $copies, $consigneeOnly, $hideContents, $hideCharges]
+        );
+
+        return $this->getPrintPreferences($merchantId);
+    }
 }

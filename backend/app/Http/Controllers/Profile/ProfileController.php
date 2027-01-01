@@ -394,4 +394,61 @@ class ProfileController
             );
         }
     }
+
+    // -------------------------------------------------------------------------
+    // Printing Preferences
+    // -------------------------------------------------------------------------
+
+    public function getPrintPreferences(): never
+    {
+        $merchant = RequestContext::merchant();
+        if ($merchant === null) {
+            Response::unauthorized('Unauthenticated.');
+        }
+
+        $preferences = $this->profileService->getPrintPreferences((int) $merchant['id']);
+
+        Response::success(
+            data: ['preferences' => $preferences],
+            message: 'Printing preferences retrieved successfully.'
+        );
+    }
+
+    /**
+     * @throws JsonException
+     */
+    public function updatePrintPreferences(): never
+    {
+        $merchant = RequestContext::merchant();
+        if ($merchant === null) {
+            Response::unauthorized('Unauthenticated.');
+        }
+
+        $data = Request::json();
+
+        try {
+            $before = $this->profileService->getPrintPreferences((int) $merchant['id']);
+            $preferences = $this->profileService->updatePrintPreferences((int) $merchant['id'], $data);
+
+            $this->auditService->log(
+                action: 'print_preferences_updated',
+                module: 'settings',
+                description: "Updated AWB printing preferences ({$preferences['default_label_size']}, {$preferences['copies_per_parcel']} copy/copies)",
+                entityType: 'merchant_print_preferences',
+                entityId: (int) $merchant['id'],
+                oldValues: $before,
+                newValues: $preferences
+            );
+
+            Response::success(
+                data: ['preferences' => $preferences],
+                message: 'Printing preferences saved successfully.'
+            );
+        } catch (DomainException $exception) {
+            Response::error(
+                message: $exception->getMessage(),
+                statusCode: $exception->getCode() ?: 422
+            );
+        }
+    }
 }

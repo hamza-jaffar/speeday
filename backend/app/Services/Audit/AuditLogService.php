@@ -21,6 +21,8 @@ class AuditLogService
         'token',
         'secret',
         'api_key',
+        'key_hash',
+        'authorization',
     ];
 
     public function __construct(private Database $db) {}

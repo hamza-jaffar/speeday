@@ -11,6 +11,7 @@ import type {
   ChangeRequestListResponse,
   MerchantProfile,
   PickupAddress,
+  PrintPreferences,
   ProfileData,
 } from "@/types/profile";
 
@@ -128,5 +129,22 @@ export const profileService = {
       ApiResponse<{ request: ChangeRequest }>
     >("/profile/change-requests/withdraw", { id });
     return data.data.request;
+  },
+
+  // Printing preferences
+  async getPrintPreferences(): Promise<PrintPreferences> {
+    const { data } = await apiClient.get<
+      ApiResponse<{ preferences: PrintPreferences }>
+    >("/profile/print-preferences");
+    return data.data.preferences;
+  },
+
+  async updatePrintPreferences(
+    payload: PrintPreferences,
+  ): Promise<PrintPreferences> {
+    const { data } = await apiClient.put<
+      ApiResponse<{ preferences: PrintPreferences }>
+    >("/profile/print-preferences", payload);
+    return data.data.preferences;
   },
 };

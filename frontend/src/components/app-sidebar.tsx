@@ -2,6 +2,7 @@ import * as React from "react";
 import {
   BarChart3Icon,
   HistoryIcon,
+  KeyRoundIcon,
   LayoutDashboardIcon,
   PackageIcon,
   ShoppingBagIcon,
@@ -118,6 +119,11 @@ const navMain: NavMainItem[] = [
     title: "Shopify",
     url: "/integrations/shopify",
     icon: <ShoppingBagIcon />,
+  },
+  {
+    title: "API Keys",
+    url: "/settings/api-keys",
+    icon: <KeyRoundIcon />,
   },
   {
     title: "Audit Logs",

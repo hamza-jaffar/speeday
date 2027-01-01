@@ -26,4 +26,8 @@ return static function (Router $router): void {
     $router->post('/profile/change-requests/contact', [ChangeRequestController::class, 'storeContact'])->middleware(Authenticate::class);
     $router->post('/profile/change-requests/bank', [ChangeRequestController::class, 'storeBank'])->middleware(Authenticate::class);
     $router->post('/profile/change-requests/withdraw', [ChangeRequestController::class, 'withdraw'])->middleware(Authenticate::class);
+
+    // Printing preferences
+    $router->get('/profile/print-preferences', [ProfileController::class, 'getPrintPreferences'])->middleware(Authenticate::class);
+    $router->put('/profile/print-preferences', [ProfileController::class, 'updatePrintPreferences'])->middleware(Authenticate::class);
 };

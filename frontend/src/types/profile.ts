@@ -73,3 +73,13 @@ export interface ChangeRequestListResponse {
     total_pages: number;
   };
 }
+
+export type AwbLabelSize = "4x6" | "a4_2up" | "a4_4up";
+
+export interface PrintPreferences {
+  default_label_size: AwbLabelSize;
+  copies_per_parcel: number;
+  consignee_only: boolean;
+  hide_contents_in_consignee_only: boolean;
+  hide_charges_in_consignee_only: boolean;
+}
