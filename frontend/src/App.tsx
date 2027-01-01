@@ -12,9 +12,13 @@ import PendingApprovalPage from "@/pages/auth/pending-approval";
 import RegisterPage from "@/pages/auth/register";
 import ResetPasswordPage from "@/pages/auth/reset-password";
 import AuditLogsPage from "@/pages/audit/audit-logs";
+import ComplaintDetailPage from "@/pages/complaints/complaint-detail";
+import ComplaintsListPage from "@/pages/complaints/complaints-list";
 import DashboardPage from "@/pages/dashboard/dashboard";
 import BankAccountsPage from "@/pages/finance/bank-accounts";
 import CodCollectionsPage from "@/pages/finance/cod-collections";
+import CreditInvoiceDetailPage from "@/pages/finance/credit-invoice-detail";
+import CreditLedgerPage from "@/pages/finance/credit-ledger";
 import FinanceOverviewPage from "@/pages/finance/finance-overview";
 import SettlementDetailPage from "@/pages/finance/settlement-detail";
 import SettlementsPage from "@/pages/finance/settlements";
@@ -36,6 +40,7 @@ import ShipmentDetailPage from "@/pages/shipments/shipment-detail";
 import ShipmentReturnsPage from "@/pages/shipments/shipment-returns";
 import ShipperAdvicePage from "@/pages/shipments/shipper-advice";
 import ShipmentsListPage from "@/pages/shipments/shipments-list";
+import PublicTrackingPage from "@/pages/tracking/public-tracking";
 
 export default function App() {
   return (
@@ -44,6 +49,8 @@ export default function App() {
         <AuthProvider>
           <Routes>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/track" element={<PublicTrackingPage />} />
+            <Route path="/track/:cn" element={<PublicTrackingPage />} />
 
             <Route element={<GuestRoute />}>
               <Route path="/login" element={<LoginPage />} />
@@ -110,6 +117,19 @@ export default function App() {
                 <Route
                   path="/finance/bank-accounts"
                   element={<BankAccountsPage />}
+                />
+                <Route
+                  path="/finance/credit-ledger"
+                  element={<CreditLedgerPage />}
+                />
+                <Route
+                  path="/finance/credit-ledger/invoices/:invoiceNumber"
+                  element={<CreditInvoiceDetailPage />}
+                />
+                <Route path="/complaints" element={<ComplaintsListPage />} />
+                <Route
+                  path="/complaints/:ticketNumber"
+                  element={<ComplaintDetailPage />}
                 />
                 <Route
                   path="/reports"

@@ -55,8 +55,8 @@ if ($app['debug']) {
     ini_set('display_errors', false);
 }
 
-ini_set('log_errors', true);
-ini_set('log_errors', STORAGE_PATH . '/logs/php-errors.log');
+ini_set('log_errors', '1');
+ini_set('error_log', STORAGE_PATH . '/logs/php-errors.log');
 
 /*
  * Configure CORS for Frontend Requests

@@ -21,18 +21,35 @@ class ShipmentReturnService
         $stmt = $this->db->pdo()->prepare(
             'SELECT sr.*,
                     s.tracking_number,
+                    s.order_reference,
                     s.receiver_name,
                     s.delivery_city,
                     s.cod_amount,
-                    s.status AS shipment_status
+                    s.status AS shipment_status,
+                    s.created_at AS booked_at,
+                    rhp.receipt_number AS proof_receipt_number,
+                    rhp.received_by AS proof_received_by,
+                    rhp.recipient_contact_masked AS proof_contact_masked,
+                    rhp.branch_location AS proof_branch_location,
+                    rhp.authorized_source AS proof_authorized_source,
+                    rhp.handover_at AS proof_handover_at
              FROM shipment_returns sr
              INNER JOIN shipments s ON s.id = sr.shipment_id
+             LEFT JOIN return_handover_proofs rhp ON rhp.return_id = sr.id AND rhp.merchant_id = sr.merchant_id
              WHERE sr.merchant_id = :merchant_id
              ORDER BY sr.created_at DESC, sr.id DESC'
         );
         $stmt->execute(['merchant_id' => $merchantId]);
 
         return array_map(static function (array $row): array {
+            $hasProof = !empty($row['proof_receipt_number']);
+            $handoverStatus = match (true) {
+                $hasProof => 'handed_over',
+                $row['status'] === 'received' => 'at_branch',
+                in_array($row['status'], ['approved', 'in_transit'], true) => 'on_the_way',
+                default => (string) $row['status'],
+            };
+
             return [
                 'id' => (int) $row['id'],
                 'shipment_id' => (int) $row['shipment_id'],
@@ -41,13 +58,24 @@ class ShipmentReturnService
                 'return_type' => $row['return_type'],
                 'reason' => $row['reason'],
                 'status' => $row['status'],
+                'handover_status' => $handoverStatus,
                 'requested_at' => $row['requested_at'],
                 'completed_at' => $row['completed_at'],
+                'booked_at' => $row['booked_at'],
                 'tracking_number' => $row['tracking_number'],
+                'order_reference' => $row['order_reference'],
                 'receiver_name' => $row['receiver_name'],
                 'delivery_city' => $row['delivery_city'],
                 'cod_amount' => (float) $row['cod_amount'],
                 'shipment_status' => $row['shipment_status'],
+                'handover_proof' => $hasProof ? [
+                    'receipt_number' => (string) $row['proof_receipt_number'],
+                    'received_by' => (string) $row['proof_received_by'],
+                    'recipient_contact_masked' => (string) $row['proof_contact_masked'],
+                    'branch_location' => (string) $row['proof_branch_location'],
+                    'authorized_source' => (string) $row['proof_authorized_source'],
+                    'handover_at' => $row['proof_handover_at'],
+                ] : null,
             ];
         }, $stmt->fetchAll(PDO::FETCH_ASSOC));
     }

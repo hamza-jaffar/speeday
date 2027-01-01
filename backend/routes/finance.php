@@ -10,12 +10,9 @@ return static function (Router $router): void {
     // Overview
     $router->get('/finance/overview', [FinanceController::class, 'overview'])->middleware(Authenticate::class);
 
-    // Bank accounts
+    // Bank accounts (direct mutations disabled; use /change-requests/bank for approval workflow)
     $router->get('/finance/bank-accounts', [FinanceController::class, 'listBankAccounts'])->middleware(Authenticate::class);
-    $router->post('/finance/bank-accounts', [FinanceController::class, 'storeBankAccount'])->middleware(Authenticate::class);
-    $router->put('/finance/bank-accounts', [FinanceController::class, 'updateBankAccount'])->middleware(Authenticate::class);
     $router->post('/finance/bank-accounts/default', [FinanceController::class, 'setDefaultBankAccount'])->middleware(Authenticate::class);
-    $router->delete('/finance/bank-accounts', [FinanceController::class, 'destroyBankAccount'])->middleware(Authenticate::class);
 
     // COD collections
     $router->get('/finance/cod-collections', [FinanceController::class, 'listCodCollections'])->middleware(Authenticate::class);

@@ -227,7 +227,11 @@ class ShipmentService
         $codAmount = $paymentType === 'cod' ? round((float) ($data['cod_amount'] ?? 0), 2) : 0.00;
         $status = ($data['status'] ?? 'pending') === 'booked' ? 'booked' : 'pending';
 
-        return $this->db->transaction(function (Database $db) use ($merchantId, $userId, $data, $charges, $trackingNumber, $paymentType, $codAmount, $status) {
+        $weight = isset($data['weight']) && $data['weight'] !== '' && $data['weight'] !== null
+            ? round((float) $data['weight'], 2)
+            : 1.00;
+
+        return $this->db->transaction(function (Database $db) use ($merchantId, $userId, $data, $charges, $trackingNumber, $paymentType, $codAmount, $status, $weight) {
             $shipmentId = (int) $db->insert(
                 'INSERT INTO shipments (
                     merchant_id, created_by_user_id, tracking_number, order_reference,
@@ -261,7 +265,7 @@ class ShipmentService
                     'delivery_instructions' => $this->nullableTrim($data['delivery_instructions'] ?? null),
                     'parcel_description' => $this->nullableTrim($data['parcel_description'] ?? null),
                     'quantity' => (int) ($data['quantity'] ?? 1),
-                    'weight' => round((float) $data['weight'], 2),
+                    'weight' => $weight,
                     'length' => $this->nullableFloat($data['length'] ?? null),
                     'width' => $this->nullableFloat($data['width'] ?? null),
                     'height' => $this->nullableFloat($data['height'] ?? null),
@@ -316,8 +320,11 @@ class ShipmentService
         $charges = $this->calculateCharges($data);
         $paymentType = strtolower(trim((string) ($data['payment_type'] ?? 'cod')));
         $codAmount = $paymentType === 'cod' ? round((float) ($data['cod_amount'] ?? 0), 2) : 0.00;
+        $weight = isset($data['weight']) && $data['weight'] !== '' && $data['weight'] !== null
+            ? round((float) $data['weight'], 2)
+            : round((float) ($existing['weight'] ?? 1.00), 2);
 
-        return $this->db->transaction(function (Database $db) use ($merchantId, $shipmentId, $existing, $data, $charges, $paymentType, $codAmount) {
+        return $this->db->transaction(function (Database $db) use ($merchantId, $shipmentId, $existing, $data, $charges, $paymentType, $codAmount, $weight) {
             $db->execute(
                 'UPDATE shipments SET
                     order_reference = :order_reference,
@@ -359,7 +366,7 @@ class ShipmentService
                     'delivery_instructions' => $this->nullableTrim($data['delivery_instructions'] ?? null),
                     'parcel_description' => $this->nullableTrim($data['parcel_description'] ?? null),
                     'quantity' => (int) ($data['quantity'] ?? 1),
-                    'weight' => round((float) $data['weight'], 2),
+                    'weight' => $weight,
                     'length' => $this->nullableFloat($data['length'] ?? null),
                     'width' => $this->nullableFloat($data['width'] ?? null),
                     'height' => $this->nullableFloat($data['height'] ?? null),

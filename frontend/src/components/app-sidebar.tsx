@@ -4,7 +4,9 @@ import {
   HistoryIcon,
   KeyRoundIcon,
   LayoutDashboardIcon,
+  MessageSquareIcon,
   PackageIcon,
+  SearchIcon,
   ShoppingBagIcon,
   WalletIcon,
 } from "lucide-react";
@@ -90,7 +92,21 @@ const navMain: NavMainItem[] = [
         title: "Bank Accounts",
         url: "/finance/bank-accounts",
       },
+      {
+        title: "Credit Ledger",
+        url: "/finance/credit-ledger",
+      },
     ],
+  },
+  {
+    title: "Complaints",
+    url: "/complaints",
+    icon: <MessageSquareIcon />,
+  },
+  {
+    title: "Track Parcel",
+    url: "/track",
+    icon: <SearchIcon />,
   },
   {
     title: "Reports",

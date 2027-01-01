@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Landmark, Star, Trash2 } from "lucide-react";
+import { Landmark, Star } from "lucide-react";
 
 import { ShipmentStatusBadge } from "@/components/shipments/shipment-status-badge";
 import { DataTable } from "@/components/table/data-table";
@@ -13,7 +13,6 @@ interface BankAccountsTableProps {
   loading: boolean;
   busyId: number | null;
   onSetDefault: (account: BankAccount) => void;
-  onDelete: (account: BankAccount) => void;
 }
 
 export function BankAccountsTable({
@@ -21,7 +20,6 @@ export function BankAccountsTable({
   loading,
   busyId,
   onSetDefault,
-  onDelete,
 }: BankAccountsTableProps) {
   const columns = useMemo<ColumnDef<BankAccount>[]>(
     () => [
@@ -101,7 +99,7 @@ export function BankAccountsTable({
           const isBusy = busyId === a.id;
           return (
             <div className="flex items-center justify-end gap-1">
-              {!a.is_default && a.status !== "inactive" && (
+              {!a.is_default && a.status !== "inactive" ? (
                 <Button
                   type="button"
                   size="sm"
@@ -109,31 +107,20 @@ export function BankAccountsTable({
                   disabled={isBusy}
                   onClick={() => onSetDefault(a)}
                   title="Set as Default"
-                  className="h-8 rounded-md text-xs text-amber-600 hover:text-amber-700"
+                  className="text-xs text-amber-600 hover:text-amber-700"
                 >
                   <Star size={14} />
                   <span>Set Default</span>
                 </Button>
-              )}
-              {a.status !== "inactive" && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  disabled={isBusy}
-                  onClick={() => onDelete(a)}
-                  title="Remove Bank Account"
-                  className="h-8 rounded-md text-destructive hover:text-destructive"
-                >
-                  <Trash2 size={14} />
-                </Button>
+              ) : (
+                <span className="text-xs text-muted-foreground">—</span>
               )}
             </div>
           );
         },
       },
     ],
-    [busyId, onDelete, onSetDefault],
+    [busyId, onSetDefault],
   );
 
   return (

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { Plus, RefreshCw, ShieldCheck, Truck } from "lucide-react";
+import { Plus, RefreshCw, Truck } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { DashboardActivity } from "@/components/dashboard/dashboard-activity";
 import { DashboardCharts } from "@/components/dashboard/dashboard-charts";
 import { DashboardStatsGrid } from "@/components/dashboard/dashboard-stats";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/use-auth";
 import { extractApiError } from "@/lib/axios";
 import { dashboardService } from "@/services/dashboard.service";
@@ -16,7 +17,7 @@ import type {
 import Heading from "@/components/ui/heading";
 
 export default function DashboardPage() {
-  const { user, merchant } = useAuth();
+  const { user } = useAuth();
   const [range, setRange] = useState<DashboardRange>(30);
   const [data, setData] = useState<DashboardOverviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -116,6 +117,150 @@ export default function DashboardPage() {
 
       {/* Statistics Cards */}
       <DashboardStatsGrid stats={data?.stats ?? null} loading={loading} />
+
+      {/* Separate COD & Credit Overviews */}
+      {(data?.cod_overview || data?.credit_overview) && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {data.cod_overview && (
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-semibold">
+                  COD Overview (Owed to You)
+                </CardTitle>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  render={<Link to="/finance/cod-collections" />}
+                >
+                  View COD
+                </Button>
+              </CardHeader>
+              <CardContent className="grid grid-cols-2 gap-4 pt-2 sm:grid-cols-3">
+                <div>
+                  <p className="text-xs text-muted-foreground">Unsettled COD</p>
+                  <p className="mt-1 text-sm font-bold tabular-nums">
+                    PKR {data.cod_overview.unsettled_cod.toLocaleString()}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {data.cod_overview.unsettled_count} shipment(s)
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">
+                    Settled This Month
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-emerald-600 tabular-nums">
+                    PKR {data.cod_overview.settled_this_month.toLocaleString()}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {data.cod_overview.settled_this_month_count} payout(s)
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Last Payout</p>
+                  <p className="mt-1 text-sm font-bold tabular-nums">
+                    PKR {data.cod_overview.last_payout_amount.toLocaleString()}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {data.cod_overview.last_payout_date
+                      ? new Date(
+                          data.cod_overview.last_payout_date.replace(" ", "T"),
+                        ).toLocaleDateString()
+                      : "No payouts yet"}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {data.credit_overview && (
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-semibold">
+                  Credit Overview (Courier Charges)
+                </CardTitle>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  render={<Link to="/finance/credit-ledger" />}
+                >
+                  Credit Ledger
+                </Button>
+              </CardHeader>
+              <CardContent className="grid grid-cols-2 gap-4 pt-2 sm:grid-cols-3">
+                <div>
+                  <p className="text-xs text-muted-foreground">
+                    Total Charges
+                  </p>
+                  <p className="mt-1 text-sm font-bold tabular-nums">
+                    PKR {data.credit_overview.total_charges.toLocaleString()}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">
+                    Outstanding Credit
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-primary tabular-nums">
+                    PKR{" "}
+                    {data.credit_overview.outstanding_balance.toLocaleString()}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {data.credit_overview.outstanding_invoices_count} invoice(s)
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Overdue</p>
+                  <p className="mt-1 text-sm font-bold text-destructive tabular-nums">
+                    PKR {data.credit_overview.overdue_amount.toLocaleString()}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
+
+      {/* Needs Attention */}
+      {data?.needs_attention && (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Link
+            to="/shipments/advice"
+            className="flex items-center justify-between rounded-xl border bg-card p-3.5 text-xs transition hover:bg-muted/50"
+          >
+            <span className="font-medium">Pending Shipper Advice</span>
+            <span className="rounded-md bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-700 tabular-nums">
+              {data.needs_attention.pending_advice}
+            </span>
+          </Link>
+          <Link
+            to="/shipments/load-sheets"
+            className="flex items-center justify-between rounded-xl border bg-card p-3.5 text-xs transition hover:bg-muted/50"
+          >
+            <span className="font-medium">Unassigned Load Sheet</span>
+            <span className="rounded-md bg-muted px-2 py-0.5 font-semibold tabular-nums">
+              {data.needs_attention.unassigned_load_sheet_shipments}
+            </span>
+          </Link>
+          <Link
+            to="/finance/credit-ledger"
+            className="flex items-center justify-between rounded-xl border bg-card p-3.5 text-xs transition hover:bg-muted/50"
+          >
+            <span className="font-medium">Overdue Credit Invoices</span>
+            <span className="rounded-md bg-destructive/10 px-2 py-0.5 font-semibold text-destructive tabular-nums">
+              {data.needs_attention.overdue_credit_invoices}
+            </span>
+          </Link>
+          <Link
+            to="/complaints"
+            className="flex items-center justify-between rounded-xl border bg-card p-3.5 text-xs transition hover:bg-muted/50"
+          >
+            <span className="font-medium">Unread Support Replies</span>
+            <span className="rounded-md bg-primary/10 px-2 py-0.5 font-semibold text-primary tabular-nums">
+              {data.needs_attention.unread_complaint_replies}
+            </span>
+          </Link>
+        </div>
+      )}
 
       {/* Charts */}
       <DashboardCharts

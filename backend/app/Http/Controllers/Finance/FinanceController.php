@@ -60,84 +60,18 @@ class FinanceController
         );
     }
 
-    /**
-     * @throws JsonException
-     * @throws Throwable
-     */
     public function storeBankAccount(): never
     {
-        $merchant = RequestContext::merchant();
-        if ($merchant === null) {
-            Response::unauthorized('Unauthenticated.');
-        }
-
-        $data = Request::json();
-        $errors = FinanceValidator::validateBankAccount($data);
-        if ($errors !== null) {
-            Response::validation($errors, 'Please check the bank account details.');
-        }
-
-        $account = $this->financeService->createBankAccount((int) $merchant['id'], $data);
-
-        $this->auditService->log(
-            action: 'bank_account_created',
-            module: 'finance',
-            description: "Added bank account {$account['bank_name']} ({$account['account_number_masked']})",
-            entityType: 'merchant_bank_account',
-            entityId: (int) $account['id'],
-            newValues: $account
-        );
-
-        Response::success(
-            data: ['account' => $account],
-            message: 'Bank account added successfully.',
-            statusCode: 201
+        Response::forbidden(
+            'Direct bank account creation is disabled. Please submit a bank account change request from your Profile.'
         );
     }
 
-    /**
-     * @throws JsonException
-     * @throws Throwable
-     */
     public function updateBankAccount(): never
     {
-        $merchant = RequestContext::merchant();
-        if ($merchant === null) {
-            Response::unauthorized('Unauthenticated.');
-        }
-
-        $data = Request::json();
-        $id = (int) ($data['id'] ?? Request::query('id', 0));
-        if ($id <= 0) {
-            Response::error('Valid bank account ID is required.', 422);
-        }
-
-        $errors = FinanceValidator::validateBankAccount($data);
-        if ($errors !== null) {
-            Response::validation($errors, 'Please check the bank account details.');
-        }
-
-        try {
-            $before = $this->financeService->getBankAccountById((int) $merchant['id'], $id);
-            $account = $this->financeService->updateBankAccount((int) $merchant['id'], $id, $data);
-
-            $this->auditService->log(
-                action: 'bank_account_updated',
-                module: 'finance',
-                description: "Updated bank account {$account['bank_name']} ({$account['account_number_masked']})",
-                entityType: 'merchant_bank_account',
-                entityId: (int) $account['id'],
-                oldValues: $before,
-                newValues: $account
-            );
-
-            Response::success(
-                data: ['account' => $account],
-                message: 'Bank account updated successfully.'
-            );
-        } catch (DomainException $e) {
-            Response::error($e->getMessage(), $e->getCode() ?: 422);
-        }
+        Response::forbidden(
+            'Direct bank account modification is disabled. Please submit a bank account change request from your Profile.'
+        );
     }
 
     /**
@@ -182,38 +116,9 @@ class FinanceController
 
     public function destroyBankAccount(): never
     {
-        $merchant = RequestContext::merchant();
-        if ($merchant === null) {
-            Response::unauthorized('Unauthenticated.');
-        }
-
-        $id = (int) Request::query('id', 0);
-        if ($id <= 0) {
-            Response::error('Valid bank account ID is required.', 422);
-        }
-
-        try {
-            $result = $this->financeService->removeBankAccount((int) $merchant['id'], $id);
-            $account = $result['account'];
-
-            $this->auditService->log(
-                action: $result['mode'] === 'deactivated' ? 'bank_account_deactivated' : 'bank_account_deleted',
-                module: 'finance',
-                description: ucfirst($result['mode']) . " bank account {$account['bank_name']} ({$account['account_number_masked']})",
-                entityType: 'merchant_bank_account',
-                entityId: (int) $account['id'],
-                oldValues: $account
-            );
-
-            Response::success(
-                data: $result,
-                message: $result['mode'] === 'deactivated'
-                    ? 'Bank account deactivated (linked to settlement history).'
-                    : 'Bank account deleted successfully.'
-            );
-        } catch (DomainException $e) {
-            Response::error($e->getMessage(), $e->getCode() ?: 422);
-        }
+        Response::forbidden(
+            'Direct bank account removal is disabled. Please submit a bank account change request from your Profile.'
+        );
     }
 
     // -------------------------------------------------------------------------

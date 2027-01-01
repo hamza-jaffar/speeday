@@ -43,6 +43,15 @@ $apiKeyRoutes($router);
 $notificationRoutes = require __DIR__ . '/routes/notification.php';
 $notificationRoutes($router);
 
+$creditLedgerRoutes = require __DIR__ . '/routes/credit-ledger.php';
+$creditLedgerRoutes($router);
+
+$complaintRoutes = require __DIR__ . '/routes/complaint.php';
+$complaintRoutes($router);
+
+$trackingRoutes = require __DIR__ . '/routes/tracking.php';
+$trackingRoutes($router);
+
 $path = Request::path();
 
 $basePath = '/speeday/backend';

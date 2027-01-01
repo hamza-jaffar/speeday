@@ -70,11 +70,29 @@ class Authenticate
         $record = $statement->fetch(\PDO::FETCH_ASSOC);
 
         if (!$record) {
-            $_SESSION = [];
+            $this->invalidateSession();
 
             Response::error(
                 message: 'Invalid authentication session.',
                 statusCode: 401
+            );
+        }
+
+        if ($record['user_status'] !== 'active') {
+            $this->invalidateSession((int) $record['user_id']);
+
+            Response::error(
+                message: 'Your user account is suspended or deactivated. Please contact support.',
+                statusCode: 403
+            );
+        }
+
+        if ($record['merchant_status'] !== 'active') {
+            $this->invalidateSession((int) $record['user_id']);
+
+            Response::error(
+                message: 'Your merchant account is suspended or deactivated. Please contact support.',
+                statusCode: 403
             );
         }
 
@@ -97,5 +115,21 @@ class Authenticate
             $user,
             $merchant
         );
+    }
+
+    /**
+     * Invalidate the current authenticated session and clear remember-me credentials.
+     */
+    private function invalidateSession(?int $userId = null): void
+    {
+        RequestContext::clear();
+        $_SESSION = [];
+
+        $this->rememberTokenService->clear($userId);
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+            session_destroy();
+        }
     }
 }

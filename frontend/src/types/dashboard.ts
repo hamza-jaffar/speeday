@@ -81,9 +81,49 @@ export interface RecentPickupRequestItem {
   created_at: string;
 }
 
+export interface DashboardCodOverview {
+  unsettled_cod: number;
+  unsettled_count: number;
+  settled_this_month: number;
+  settled_this_month_count: number;
+  last_payout_amount: number;
+  last_payout_date: string | null;
+  last_payout_reference: string | null;
+}
+
+export interface DashboardCreditOverview {
+  currency: string;
+  total_charges: number;
+  total_paid: number;
+  total_credits: number;
+  outstanding_balance: number;
+  overdue_amount: number;
+  uninvoiced_charges: number;
+  outstanding_invoices_count: number;
+}
+
+export interface DashboardNeedsAttention {
+  pending_advice: number;
+  unassigned_load_sheet_shipments: number;
+  overdue_credit_invoices: number;
+  unread_complaint_replies: number;
+}
+
+export interface CityPerformanceItem {
+  city: string;
+  total: number;
+  delivered: number;
+  returned: number;
+  success_rate: number;
+}
+
 export interface DashboardOverviewResponse {
   range_days: DashboardRange;
   stats: DashboardStats;
+  cod_overview?: DashboardCodOverview;
+  credit_overview?: DashboardCreditOverview;
+  needs_attention?: DashboardNeedsAttention;
+  city_performance?: CityPerformanceItem[];
   charts: {
     shipments_over_time: ShipmentsOverTimePoint[];
     status_distribution: StatusDistributionItem[];

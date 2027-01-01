@@ -9,6 +9,7 @@ use DateInterval;
 use DatePeriod;
 use DateTimeImmutable;
 use PDO;
+use Service\Finance\CreditLedgerService;
 
 class DashboardService
 {
@@ -45,6 +46,10 @@ class DashboardService
         return [
             'range_days' => $rangeDays,
             'stats' => $stats,
+            'cod_overview' => $this->getCodOverview($merchantId),
+            'credit_overview' => (new CreditLedgerService($this->db))->getSummary($merchantId),
+            'needs_attention' => $this->getNeedsAttention($merchantId),
+            'city_performance' => $this->getCityPerformance($merchantId),
             'charts' => [
                 'shipments_over_time' => $shipmentsOverTime,
                 'status_distribution' => $statusDistribution,
@@ -343,5 +348,117 @@ class DashboardService
             'status' => (string) $row['status'],
             'created_at' => (string) $row['created_at'],
         ], $stmt->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    private function getCodOverview(int $merchantId): array
+    {
+        $unsettled = $this->db->fetchOne(
+            "SELECT
+                COUNT(*) AS cnt,
+                COALESCE(SUM(expected_amount), 0) AS amount
+             FROM cod_collections
+             WHERE merchant_id = ? AND status IN ('pending', 'collected', 'partially_collected')",
+            [$merchantId]
+        );
+
+        $settledMonth = $this->db->fetchOne(
+            "SELECT
+                COUNT(*) AS cnt,
+                COALESCE(SUM(net_payable_amount), 0) AS amount
+             FROM settlements
+             WHERE merchant_id = ?
+               AND status = 'paid'
+               AND YEAR(COALESCE(paid_at, updated_at)) = YEAR(CURDATE())
+               AND MONTH(COALESCE(paid_at, updated_at)) = MONTH(CURDATE())",
+            [$merchantId]
+        );
+
+        $lastPayout = $this->db->fetchOne(
+            "SELECT settlement_reference, net_payable_amount, paid_at
+             FROM settlements
+             WHERE merchant_id = ? AND status = 'paid'
+             ORDER BY paid_at DESC, id DESC
+             LIMIT 1",
+            [$merchantId]
+        );
+
+        return [
+            'unsettled_cod' => round((float) ($unsettled['amount'] ?? 0), 2),
+            'unsettled_count' => (int) ($unsettled['cnt'] ?? 0),
+            'settled_this_month' => round((float) ($settledMonth['amount'] ?? 0), 2),
+            'settled_this_month_count' => (int) ($settledMonth['cnt'] ?? 0),
+            'last_payout_amount' => $lastPayout ? round((float) $lastPayout['net_payable_amount'], 2) : 0.0,
+            'last_payout_date' => $lastPayout['paid_at'] ?? null,
+            'last_payout_reference' => $lastPayout['settlement_reference'] ?? null,
+        ];
+    }
+
+    private function getNeedsAttention(int $merchantId): array
+    {
+        $pendingAdvice = (int) ($this->db->fetchOne(
+            "SELECT COUNT(*) AS c FROM shipper_advices WHERE merchant_id = ? AND status = 'pending'",
+            [$merchantId]
+        )['c'] ?? 0);
+
+        $unassignedLoadSheets = (int) ($this->db->fetchOne(
+            "SELECT COUNT(*) AS c
+             FROM shipments s
+             LEFT JOIN load_sheet_shipments lss ON lss.shipment_id = s.id
+             WHERE s.merchant_id = ? AND s.status = 'booked' AND lss.id IS NULL",
+            [$merchantId]
+        )['c'] ?? 0);
+
+        $overdueInvoices = (int) ($this->db->fetchOne(
+            "SELECT COUNT(*) AS c
+             FROM credit_invoices
+             WHERE merchant_id = ? AND status IN ('issued', 'partially_paid', 'overdue') AND due_date < CURDATE()",
+            [$merchantId]
+        )['c'] ?? 0);
+
+        $unreadComplaints = (int) ($this->db->fetchOne(
+            "SELECT COUNT(*) AS c
+             FROM complaint_tickets
+             WHERE merchant_id = ? AND has_unread_support_reply = 1",
+            [$merchantId]
+        )['c'] ?? 0);
+
+        return [
+            'pending_advice' => $pendingAdvice,
+            'unassigned_load_sheet_shipments' => $unassignedLoadSheets,
+            'overdue_credit_invoices' => $overdueInvoices,
+            'unread_complaint_replies' => $unreadComplaints,
+        ];
+    }
+
+    private function getCityPerformance(int $merchantId, int $limit = 6): array
+    {
+        $stmt = $this->db->pdo()->prepare(
+            "SELECT
+                delivery_city AS city,
+                COUNT(*) AS total,
+                SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) AS delivered,
+                SUM(CASE WHEN status IN ('returned', 'delivery_failed') THEN 1 ELSE 0 END) AS returned
+             FROM shipments
+             WHERE merchant_id = :merchant_id AND status != 'cancelled'
+             GROUP BY delivery_city
+             ORDER BY total DESC
+             LIMIT :limit"
+        );
+        $stmt->bindValue(':merchant_id', $merchantId, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return array_map(static function (array $row): array {
+            $delivered = (int) $row['delivered'];
+            $returned = (int) $row['returned'];
+            $evaluated = $delivered + $returned;
+            return [
+                'city' => (string) $row['city'],
+                'total' => (int) $row['total'],
+                'delivered' => $delivered,
+                'returned' => $returned,
+                'success_rate' => $evaluated > 0 ? round(($delivered / $evaluated) * 100, 1) : 0.0,
+            ];
+        }, $stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 }

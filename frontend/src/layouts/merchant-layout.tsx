@@ -14,7 +14,6 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { useAuth } from "@/hooks/use-auth";
 
 const routeTitles: Record<string, string> = {
   "/dashboard": "Dashboard",
@@ -29,6 +28,8 @@ const routeTitles: Record<string, string> = {
   "/finance/settlements": "Settlements",
   "/finance/transactions": "Transactions & Ledger",
   "/finance/bank-accounts": "Bank Accounts",
+  "/finance/credit-ledger": "Credit Ledger & Invoices",
+  "/complaints": "Complaints & Support",
   "/integrations/shopify": "Shopify Integration",
   "/settings": "Settings",
   "/settings/api-keys": "API Keys",
@@ -38,7 +39,6 @@ const routeTitles: Record<string, string> = {
 
 export default function MerchantLayout() {
   const { pathname } = useLocation();
-  const { merchant } = useAuth();
   const pageTitle =
     routeTitles[pathname] ??
     (pathname.startsWith("/shipments/")
@@ -61,7 +61,9 @@ export default function MerchantLayout() {
             <Breadcrumb className="min-w-0">
               <BreadcrumbList>
                 <BreadcrumbItem className="min-w-0">
-                  <BreadcrumbPage className="truncate">{pageTitle}</BreadcrumbPage>
+                  <BreadcrumbPage className="truncate">
+                    {pageTitle}
+                  </BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
@@ -69,14 +71,6 @@ export default function MerchantLayout() {
 
           <div className="flex min-w-0 items-center gap-3">
             <NotificationBell />
-            <div className="hidden min-w-0 items-center gap-2 text-right sm:flex">
-              <span className="truncate text-sm font-medium text-foreground">
-                {merchant?.business_name}
-              </span>
-              <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                {merchant?.merchant_code}
-              </span>
-            </div>
           </div>
         </header>
 
