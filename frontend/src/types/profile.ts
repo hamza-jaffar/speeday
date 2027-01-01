@@ -29,3 +29,47 @@ export interface PickupAddress {
   created_at: string;
   updated_at: string;
 }
+
+export type ChangeRequestType = "contact_change" | "bank_account_change";
+export type ChangeRequestStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "withdrawn";
+
+export interface ChangeRequest {
+  id: number;
+  merchant_id: number;
+  target_bank_account_id: number | null;
+  request_reference: string;
+  request_type: ChangeRequestType;
+  before_values: Record<string, string> | null;
+  after_values: Record<string, string>;
+  reason: string;
+  status: ChangeRequestStatus;
+  admin_notes: string | null;
+  requested_by_name: string | null;
+  reviewed_at: string | null;
+  withdrawn_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ChangeRequestSummary {
+  total_count: number;
+  pending_count: number;
+  approved_count: number;
+  withdrawn_count: number;
+  rejected_count: number;
+}
+
+export interface ChangeRequestListResponse {
+  requests: ChangeRequest[];
+  summary: ChangeRequestSummary;
+  pagination: {
+    page: number;
+    per_page: number;
+    total: number;
+    total_pages: number;
+  };
+}

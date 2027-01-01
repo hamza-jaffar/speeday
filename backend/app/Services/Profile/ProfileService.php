@@ -117,6 +117,21 @@ class ProfileService
         $pdo = $this->db->pdo();
         $businessEmail = trim((string) $data['business_email']);
 
+        $current = $this->db->fetchOne(
+            'SELECT business_email, business_phone, status FROM merchants WHERE id = ? LIMIT 1',
+            [$merchantId]
+        );
+        if ($current !== null && (string) $current['status'] === 'active') {
+            $emailChanged = strcasecmp($businessEmail, (string) $current['business_email']) !== 0;
+            $phoneChanged = trim((string) $data['business_phone']) !== (string) $current['business_phone'];
+            if ($emailChanged || $phoneChanged) {
+                throw new DomainException(
+                    'Verified business email and phone cannot be changed directly. Please submit a Contact Change Request for approval.',
+                    403
+                );
+            }
+        }
+
         $check = $pdo->prepare(
             'SELECT id FROM merchants WHERE business_email = :business_email AND id != :id LIMIT 1'
         );

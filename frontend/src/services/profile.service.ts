@@ -7,6 +7,8 @@ import type {
 } from "@/schemas/profile.schema";
 import type { ApiResponse, AuthUser } from "@/types/auth";
 import type {
+  ChangeRequest,
+  ChangeRequestListResponse,
   MerchantProfile,
   PickupAddress,
   ProfileData,
@@ -74,5 +76,57 @@ export const profileService = {
 
   async deletePickupAddress(id: number): Promise<void> {
     await apiClient.delete("/profile/pickup-addresses", { params: { id } });
+  },
+
+  // Change requests (approval workflow)
+  async listChangeRequests(
+    params: {
+      page?: number;
+      per_page?: number;
+      request_type?: string;
+      status?: string;
+    } = {},
+  ): Promise<ChangeRequestListResponse> {
+    const { data } = await apiClient.get<
+      ApiResponse<ChangeRequestListResponse>
+    >("/profile/change-requests", { params });
+    return data.data;
+  },
+
+  async submitContactChangeRequest(payload: {
+    business_email: string;
+    business_phone: string;
+    business_address: string;
+    city?: string;
+    country: string;
+    reason: string;
+  }): Promise<ChangeRequest> {
+    const { data } = await apiClient.post<
+      ApiResponse<{ request: ChangeRequest }>
+    >("/profile/change-requests/contact", payload);
+    return data.data.request;
+  },
+
+  async submitBankChangeRequest(payload: {
+    target_bank_account_id?: number;
+    bank_name: string;
+    account_title: string;
+    account_number: string;
+    iban?: string;
+    branch_name?: string;
+    branch_code?: string;
+    reason: string;
+  }): Promise<ChangeRequest> {
+    const { data } = await apiClient.post<
+      ApiResponse<{ request: ChangeRequest }>
+    >("/profile/change-requests/bank", payload);
+    return data.data.request;
+  },
+
+  async withdrawChangeRequest(id: number): Promise<ChangeRequest> {
+    const { data } = await apiClient.post<
+      ApiResponse<{ request: ChangeRequest }>
+    >("/profile/change-requests/withdraw", { id });
+    return data.data.request;
   },
 };

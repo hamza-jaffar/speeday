@@ -16,6 +16,7 @@ import ChangePasswordForm from "@/components/forms/change-password-form";
 import MerchantProfileForm from "@/components/forms/merchant-profile-form";
 import PickupAddressForm from "@/components/forms/pickup-address-form";
 import ProfileForm from "@/components/forms/profile-form";
+import { ChangeRequestsSection } from "@/components/profile/change-requests-section";
 import { PickupAddressesTable } from "@/components/table/pickup-addresses-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -266,6 +267,9 @@ export default function ProfilePage() {
           />
         </CardContent>
       </Card>
+
+      {/* Sensitive Detail Change Requests */}
+      <ChangeRequestsSection merchant={profile.merchant} />
 
       {/* Saved Pickup Addresses */}
       <Card className="gap-0 overflow-hidden rounded-2xl py-0 shadow-[0_6px_20px_rgba(47,37,26,.04)]">

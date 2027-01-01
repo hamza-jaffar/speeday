@@ -22,6 +22,7 @@ const STATUS_STYLES: Record<string, string> = {
   delivery_failed: "bg-orange-50 text-orange-700 border-orange-200",
   returned: "bg-rose-50 text-rose-700 border-rose-200",
   cancelled: "bg-zinc-100 text-zinc-600 border-zinc-200",
+  withdrawn: "bg-zinc-100 text-zinc-600 border-zinc-200",
   rejected: "bg-red-50 text-red-700 border-red-200",
   failed: "bg-red-50 text-red-700 border-red-200",
   invalid: "bg-red-50 text-red-700 border-red-200",

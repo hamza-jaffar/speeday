@@ -172,6 +172,13 @@ class FinanceService
             throw new DomainException('Bank account not found.', 404);
         }
 
+        if ((string) $existing['status'] === 'verified') {
+            throw new DomainException(
+                'Verified bank account details cannot be modified directly. Please submit a Bank / IBAN change request from Profile → Change Requests.',
+                403
+            );
+        }
+
         $iban = !empty($data['iban'])
             ? strtoupper(preg_replace('/\s+/', '', (string) $data['iban']) ?? '')
             : null;
